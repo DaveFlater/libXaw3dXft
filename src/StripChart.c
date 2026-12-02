@@ -307,7 +307,7 @@ draw_it(XtPointer client_data, XtIntervalId *id)
        if (w->strip_chart.points != NULL) {
 	   w->strip_chart.points[0].x = w->strip_chart.interval + s;
 	   XDrawPoints(XtDisplay(w), XtWindow(w), w->strip_chart.hiGC,
-		       w->strip_chart.points, w->strip_chart.scale,
+		       w->strip_chart.points, w->strip_chart.scale - 1,
 		       CoordModePrevious);
        }
 
