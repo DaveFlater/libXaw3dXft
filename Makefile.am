@@ -178,6 +178,8 @@ olddocsxawdir = $(docdir)/Docs_old/Xaw_R6.3
 dist_olddocsxaw_DATA = \
   Docs_old/Xaw_R6.3/widg.idx.ps                    \
   Docs_old/Xaw_R6.3/widgets.ps
+examplesdir = $(docdir)/examples
+include $(srcdir)/examples/Makefile_dist_examples.am
 
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = xaw3dxft.pc

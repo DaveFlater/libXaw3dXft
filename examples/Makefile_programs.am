@@ -1,0 +1,2 @@
+noinst_PROGRAMS = xwidgets
+xwidgets_SOURCES = xwidgets.c
