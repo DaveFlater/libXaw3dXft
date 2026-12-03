@@ -13,6 +13,7 @@ X11 license (as per the historical licenses that the package inherits)
 
 #include <assert.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include <X11/Shell.h>
 #include <X11/Xaw3dXft/CommonP.h>
