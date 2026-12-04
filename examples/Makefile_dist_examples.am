@@ -1,1 +1,1 @@
-dist_examples_DATA = examples/Makefile.am examples/Makefile_dist_examples.am examples/Makefile_programs.am examples/Update_lists.rb examples/configure.ac examples/configure_files.m4 examples/xlogo64.h examples/xwidgets.c.in
+dist_examples_DATA = examples/Char2b.c.in examples/Makefile.am examples/Makefile_dist_examples.am examples/Makefile_programs.am examples/Update_lists.rb examples/configure.ac examples/configure_files.m4 examples/xlogo64.h examples/xwidgets.c.in

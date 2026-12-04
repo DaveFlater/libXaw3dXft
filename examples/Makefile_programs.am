@@ -1,2 +1,3 @@
-noinst_PROGRAMS = xwidgets
+noinst_PROGRAMS = Char2b xwidgets
+Char2b_SOURCES = Char2b.c
 xwidgets_SOURCES = xwidgets.c

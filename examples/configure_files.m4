@@ -1,1 +1,1 @@
-AC_CONFIG_FILES([Makefile xwidgets.c])
+AC_CONFIG_FILES([Makefile Char2b.c xwidgets.c])

@@ -1,0 +1,80 @@
+/*
+  Demonstrate use of the Char2b encoding for a pre-Unicode double-byte
+  character set
+
+  Copyright © 2026 David Flater
+  X11 license (as per the historical licenses that the package inherits)
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sysexits.h>
+#include <X11/StringDefs.h>
+
+#include <@INCLUDEPATH@/Command.h>
+#include <@INCLUDEPATH@/Form.h>
+#include <@INCLUDEPATH@/Label.h>
+
+void exitCallback ([[maybe_unused]] Widget w,
+                   [[maybe_unused]] XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  exit(EX_OK);
+}
+
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+
+  // This is the only font in my distro that has GB2312 encoding.
+  // Available sizes:
+  //   16 px @  72 dpi = 16 pt
+  //   24 px @  72 dpi = 24 pt
+  //   17 px @ 100 dpi ≈ 12 pt (12.24)
+  String GB2312FontName =
+    "-isas-song ti-medium-r-normal--24-240-72-72-c-240-gb2312.1980-0";
+
+  // 中文字体测试 Chinese font test in GB2312 Char2b encoding
+  // It's not directly GB2312; the high bit must be cleared:
+  // iconv -t GB2312 <<< 中文字体测试 | tr '\200-\377' '\000-\177'
+  String GB2312Label = "VPNDWVLe2bJT\0";
+
+  /*
+    To be pedantic and verbose, we could declare it this way instead:
+
+    XChar2b const GB2312Label[] = {{'V','P'},{'N','D'},{'W','V'},{'L','e'},
+                                   {'2','b'},{'J','T'},{0,0}};
+
+    XChar2b is defined in X11/Xlib.h:
+
+    typedef struct {
+      unsigned char byte1;
+      unsigned char byte2;
+    } XChar2b;
+  */
+
+  XtAppContext appContext;
+  Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+    &argc, argv, NULL, NULL);
+
+  Display *display = XtDisplay(appShell);
+  XFontStruct *GB2312Font = XLoadQueryFont(display, GB2312FontName);
+  if (!GB2312Font) {
+    fprintf(stderr, "Error: failed to load required font: %s\n",
+      GB2312FontName);
+    return EX_OSFILE;
+  }
+
+  Widget formWidget = XtVaCreateManagedWidget("Form", formWidgetClass,
+    appShell, NULL);
+  Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, formWidget,
+    XtNfont, GB2312Font,
+    XtNlabel, GB2312Label,
+    XtNencoding, XawTextEncodingChar2b,
+    NULL);
+  Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
+    formWidget, XtNfromVert, label, NULL);
+
+  XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
+
+  XtRealizeWidget(appShell);
+  XtAppMainLoop(appContext);
+  return EX_SOFTWARE;
+}
