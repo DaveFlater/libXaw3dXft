@@ -84,7 +84,6 @@ ChildInLayout (LayoutWidget l, Widget child);
  *	Returns: none.
  */
 
-/*ARGSUSED*/
 static Boolean
 CvtStringToLayout (Display *dpy,
 		   XrmValue *args,
