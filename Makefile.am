@@ -23,7 +23,6 @@ libXaw3dXft_la_SOURCES = \
   src/Form.c \
   src/Grip.c \
   src/Label.c \
-  src/LayYY.h \
   src/Layout.c \
   src/List.c \
   src/MenuButton.c \

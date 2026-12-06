@@ -1,4 +1,6 @@
 /*
+ * $XConsortium: LayoutP.h,v 1.2 92/01/22 18:03:08 keith Exp $
+ *
  * Copyright 1991 Massachusetts Institute of Technology
  *
  * Permission to use, copy, modify, distribute, and sell this software and its
@@ -24,16 +26,11 @@
 #ifndef _XawLayoutP_h
 #define _XawLayoutP_h
 
-#if defined(LAYOUT)
-# include "Layout.h"
-#else
-# include <X11/Xaw3dXft/Layout.h>
-#endif
-
 #include <X11/ConstrainP.h>
+#include <X11/Xaw3dXft/Layout.h>
 
 #ifdef MOTIF
-# include "Xm/ManagerP.h"
+#include <Xm/ManagerP.h>
 #endif
 
 #define GlueEqual(a,b)	((a).order == (b).order && (a).value == (b).value)
@@ -73,20 +70,20 @@
 			    } \
 			}
 
-#define ZeroGlue(g)	((g).value = 0, (g).order = 0, (g).expr = 0)
+#define ZeroGlue(g)	((g).value = 0, (g).order = -1, (g).expr = 0)
 #define IsZeroGlue(g)	((g).value == 0)
 
 #define QuarkToWidget(l,q)  XtNameToWidget((Widget) l, \
-					   (char *) XrmQuarkToString(q));
+					   (char *) XrmQuarkToString(q))
 
 typedef enum _BoxType { BoxBox, WidgetBox, GlueBox, VariableBox } BoxType;
 
 typedef enum _LayoutDirection {
-    LayoutHorizontal = 0, LayoutVertical = 1
+    LayoutHorizontal = 0, LayoutVertical = 1, LayoutOverlay = 2,
 } LayoutDirection;
 
 typedef enum _Operator {
-    Plus, Minus, Times, Divide, Percent
+    Plus, Minus, Times, Divide, Percent, Minimum, Maximum
 } Operator;
 
 typedef enum _ExprType {
@@ -150,25 +147,39 @@ typedef struct _Box {
 	    Widget	    widget;
 	} widget;
 	struct {
-	    ExprPtr	    expr;
+	    ExprPtr	    expr[2];
 	} glue;
 	struct {
 	    XrmQuark	    quark;
 	    ExprPtr	    expr;
 	} variable;
     } u;
-} LBoxRec; /* this conflicted with Box's BoxRec, besides, it's not used anywhere */
+} LBoxRec; /* this conflicted with Box's BoxRec */
 
 typedef struct _SubInfo {
     int	    naturalSize[2];
     int	    naturalBw;
 } SubInfoRec, *SubInfoPtr;
 
-/* #define New(t) (t *) malloc(sizeof (t)) */
-#define New(t)      (t *) XtCalloc(1,sizeof (t))
-#define Dispose(p)  XtFree((char *) p)
-#define Some(t,n)   (t*) XtMalloc(sizeof(t) * n)
-#define More(p,t,n) ((p)? (t *) XtRealloc((char *) p, sizeof(t)*n):Some(t,n)
+#define New(t)      (t*)XtMalloc(sizeof(t))
+#define Dispose(p)  XtFree((char *)p)
+
+#define ForAllChildren(pw, childP) \
+  for ( (childP) = (pw)->composite.children ; \
+        (childP) < (pw)->composite.children + (pw)->composite.num_children ; \
+        (childP)++ ) if (!XtIsManaged(*childP)) ; else
+
+void
+LayYYsetsource(char *s);
+
+int
+LayYYlex(void);
+
+void
+LayYYsetdest (LayoutPtr *c);
+
+int
+LayYYparse(void);
 
 /*********************************************************************
  *
@@ -196,9 +207,6 @@ typedef struct _LayoutClassRec {
 extern LayoutClassRec layoutClassRec;
 
 typedef struct _LayoutConstraintsRec {
-#ifdef MOTIF
-    XmManagerConstraintPart  manager;
-#endif
     SubInfoRec	layout;
 } LayoutConstraintsRec, *LayoutConstraints;
 
@@ -210,6 +218,9 @@ typedef struct {
     /* resources */
     LayoutPtr	layout;
     Boolean	debug;
+    Boolean	resize;
+    Dimension	prefered_width;
+    Dimension	prefered_height;
 } LayoutPart;
 
 /**************************************************************************

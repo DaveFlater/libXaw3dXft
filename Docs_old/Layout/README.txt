@@ -40,6 +40,10 @@ ftp://ftp.x.org/R5contrib/ referred to in the Xaw3d README:  "The samples in
 Layout.h are wrong and don't work.  Example programs written by Keith Packard
 that use the Layout widget are available at ftp://ftp.x.org/R5contrib/."
 
+A modernized version of this code is now maintained at
+https://github.com/keith-packard/kgames/.  Don't even try to compile the R5
+version.
+
 The PostScript file Layout-xconf93-paper.ps.Z available from R5contrib is
 binarily different but visually identical to the layout.ps included in
 XConf93_Layout.tar.xz.

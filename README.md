@@ -158,9 +158,9 @@ subdirectory](Docs_old) to fill in the gaps left by this README:
   summarize the changes that were made in the respective forks.  Beware that
   some details are no longer accurate for the current incarnation of Xaw3dXft.
 - A conference paper, presentation, and code examples for the [Layout
-  widget](Docs_old/Layout) by Keith Packard.  The code examples need updating
-  to build with a current-generation compiler, but they are the only ones
-  available for now.
+  widget](Docs_old/Layout) by Keith Packard.  A modernized version of the
+  code examples is maintained on
+  [github](https://github.com/keith-packard/kgames/).
 
 Also relevant but not included here is the documentation of the [X Toolkit
 Intrinsics
@@ -467,12 +467,6 @@ a TeX-style constraint widget class intended to improve the X Toolkit
 geometry management process.  The specification of the layout is entirely
 contained in the layout resource that is interpreted at run time.
 
-The Xaw3d README states:  "The samples in Layout.h are wrong and don't work.
-Example programs written by Keith Packard that use the Layout widget are
-available at ftp://ftp.x.org/R5contrib/."  Those examples are provided
-under [Docs_old/Layout](Docs_old/Layout) along with a conference paper
-and presentation about the widget.
-
 Layout has the following resources in addition to those that it inherits from
 Core, Composite, and Constraint:
 
@@ -480,6 +474,8 @@ Name   | Class   | RepType | Default value
 :---   | :---    | :---    | :---
 debug  | Boolean | Boolean | False
 layout | Layout  | Layout  | NULL
+
+The syntax of the layout resource is to be filled in here.
 
 
 ## <a name="alterations"></a>Alterations to Athena Widgets classes

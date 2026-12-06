@@ -1,4 +1,6 @@
 /*
+ * $XConsortium: Layout.h,v 1.2 92/01/22 18:03:05 keith Exp $
+ *
  * Copyright 1991 Massachusetts Institute of Technology
  *
  * Permission to use, copy, modify, distribute, and sell this software and its
@@ -54,29 +56,6 @@
  y		         Position	   Position    	    0
 
 */
-
-/*
- * Syntax of layout resource
- *
- *  *layout:\
- *	<widget-name>.<edge>,<widget-name>.<edge>: distance + stretch-factor\n\
- *	...
- *  where the null widget-name is taken to be the Layout widget
- *
- * e.g:
- *
- *  *label-1.hStretch: 0
- *  *label-2.vStretch: 1
- *  *layout:\
- *	.left,		label-1.left:	10 + 0\n\
- *	label-1.right,	label-2.left:	10 + 1\n\
- *	label-2.right,	.right:		10 + 0
- *
- * This layout causes label-1 to be set 10 pixels from the left edge
- * and be whatever size the label widget requests, while label-2 will
- * be set 10 pixels from the right edge, and take up half of the remaining
- * space to 10 pixels from the right edge of label-1.
- */
 
 extern WidgetClass layoutWidgetClass;
 

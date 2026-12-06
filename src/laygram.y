@@ -10,12 +10,13 @@
 #include    <X11/Xmu/Converters.h>
 #include    <X11/Xaw3dXft/LayoutP.h>
 
-#include    "LayYY.h"
-
-#define yysetdest LayYYsetdest
-#define yywrap LayYYwrap
-
 static LayoutPtr    *dest;
+
+int
+LayYYwrap (void);
+
+void
+LayYYerror(char *s);
 
 %}
 
@@ -34,15 +35,16 @@ static LayoutPtr    *dest;
 %type	<pval>	    bothparams oneparams
 %type	<gval>	    glue opStretch opShrink
 %type	<lval>	    orientation
-%type	<eval>	    signedExpr simpleExpr expr
+%type	<eval>	    signedExpr simpleExpr expr exprList
 
 %token		    OC CC OA CA OP CP
 %token	<qval>	    NAME
 %token	<ival>	    NUMBER
 %token	<ival>	    INFINITY
-%token		    VERTICAL HORIZONTAL
+%token		    VERTICAL HORIZONTAL OVERLAY
 
-%token		    EQUAL DOLLAR
+%token		    EQUAL DOLLAR COMMA
+%nonassoc <oval>    MIN MAX
 
 %left	<oval>	    PLUS MINUS
 %left	<oval>	    TIMES DIVIDE PERCENTOF
@@ -62,6 +64,7 @@ box		:   NAME bothparams
 			box->params = *$2;
 			Dispose ($2);
 			box->u.widget.quark = $1;
+			box->u.widget.widget = 0;
 			$$ = box;
 		    }
 		|   signedExpr oneparams
@@ -71,7 +74,19 @@ box		:   NAME bothparams
 			box->type = GlueBox;
 			box->params = *$2;
 			Dispose ($2);
-			box->u.glue.expr = $1;
+			box->u.glue.expr[0] = $1;
+			box->u.glue.expr[1] = 0;
+			$$ = box;
+		    }
+		|   signedExpr COMMA signedExpr bothparams
+		    {
+			BoxPtr	box = New(LBoxRec);
+			box->nextSibling = 0;
+			box->type = GlueBox;
+			box->params = *$4;
+			Dispose ($4);
+			box->u.glue.expr[0] = $1;
+			box->u.glue.expr[1] = $3;
 			$$ = box;
 		    }
 		|   NAME EQUAL signedExpr
@@ -81,6 +96,10 @@ box		:   NAME bothparams
 			box->type = VariableBox;
 			box->u.variable.quark = $1;
 			box->u.variable.expr = $3;
+			ZeroGlue(box->params.stretch[LayoutHorizontal]);
+			ZeroGlue(box->params.stretch[LayoutVertical]);
+			ZeroGlue(box->params.shrink[LayoutHorizontal]);
+			ZeroGlue(box->params.shrink[LayoutVertical]);
 			$$ = box;
 		    }
 		|   compositebox
@@ -100,7 +119,7 @@ compositebox	:   orientation OC boxes CC
 			box->u.box.firstChild = $3;
 			for (child = $3; child; child = child->nextSibling)
 			{
-			    if (child->type == GlueBox)
+			    if (child->type == GlueBox && !child->u.glue.expr[1])
 			    {
 				child->params.stretch[!$1].expr = 0;
 				child->params.shrink[!$1].expr = 0;
@@ -204,6 +223,30 @@ simpleExpr    	:   WIDTH NAME
 		    }
 		|   OP expr CP
 		    { $$ = $2; }
+		|   MIN OP exprList CP
+		    {
+			ExprPtr	e;
+
+			e = $3;
+			$$ = $3;
+			while (e->type == Binary) {
+			    e->u.binary.op = $1;
+			    e = e->u.binary.right;
+			}
+			e->u.unary.op = $1;
+		    }
+		|   MAX OP exprList CP
+		    {
+			ExprPtr	e;
+
+			e = $3;
+			$$ = $3;
+			while (e->type == Binary) {
+			    e->u.binary.op = $1;
+			    e = e->u.binary.right;
+			}
+			e->u.unary.op = $1;
+		    }
 		|   simpleExpr PERCENT
 		    {
 			$$ = New(ExprRec);
@@ -222,6 +265,19 @@ simpleExpr    	:   WIDTH NAME
 			$$->u.variable = $2;
 		    }
 		;
+exprList	:   expr
+		    {
+			$$ = New(ExprRec);
+			$$->type = Unary;
+			$$->u.unary.down = $1;
+		    }
+		|   expr COMMA exprList
+		    {
+			$$ = New(ExprRec);
+			$$->type = Binary;
+			$$->u.binary.left = $1;
+			$$->u.binary.right = $3;
+		    }
 expr		:   expr PLUS expr
 		    { binary: ;
 			$$ = New(ExprRec);
@@ -253,15 +309,20 @@ orientation	:   VERTICAL
 		{   $$ = LayoutVertical; }
 		|   HORIZONTAL
 		{   $$ = LayoutHorizontal; }
+		|   OVERLAY
+		{   $$ = LayoutOverlay; }
 		;
 %%
 
-int yywrap (void)
+int
+LayYYwrap (void)
 {
     return 1;
 }
 
-void yysetdest (LayoutPtr *c)
+void
+LayYYsetdest (LayoutPtr *c)
 {
+    (void) LayYYwrap;
     dest = c;
 }
