@@ -436,8 +436,8 @@ readability; see laygram.y in the sources for the complete definition.
     expression:
         number                                 // integer ≥ 0, number of pixels
       | $variableName                          // substitute value of the variable
-      | width widgetName                       // substitute width of the widget in pixels
-      | height widgetName                      // substitute height of the widget in pixels
+      | width widgetName                       // substitute natural width of the widget
+      | height widgetName                      // substitute natural height of the widget
       | (expression)
       | -expression
       | +expression
