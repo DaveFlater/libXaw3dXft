@@ -1,3 +1,5 @@
+%option prefix="LayYY"
+%option outfile="lex.yy.c"
 %{
 #undef input
 #undef unput
