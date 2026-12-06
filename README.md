@@ -402,9 +402,10 @@ debug  | Boolean | Boolean | False
 layout | Layout  | Layout  | NULL
 
 The layout process consists of arranging "boxes."  A box can contain either a
-widget or empty space.  In each dimension (horizontal and vertical), a box
-has a natural size, a stretch amount, and a shrink amount.  An unspecified
-stretch or shrink is equal to zero.
+widget or empty space, which is called "glue."  In each dimension (horizontal
+and vertical), a box has a natural size, an amount that it can stretch, and
+an amount that it can shrink.  An omitted stretch or shrink parameter is
+equal to zero.
 
 The value of the layout resource is a string that is parsed according to the
 grammar provided below.  Details have been simplified and omitted for
@@ -417,27 +418,33 @@ readability; see laygram.y in the sources for the complete definition.
         vertical | horizontal | overlay
 
     box:
-        widgetName [twoGlue]                   // contained widget
-      | expression [oneGlue]                   // empty space for dimension implied by orientation (cannot be overlay)
-      | expression, expression [twoGlue]       // empty space for horizontal, vertical
-      | variableName = expression              // assign value to a variable
-      | layout                                 // nested layout
+        widgetName [twoPair]                // contained widget
+      | expression [onePair]                // glue for dimension implied by orientation (cannot be overlay)
+      | expression, expression [twoPair]    // glue for horizontal, vertical
+      | variableName = expression           // assign value to a variable
+      | layout                              // nested layout
 
-    oneGlue:
-        < [+glue] [-glue] >                    // stretch and shrink for dimension implied by orientation (cannot be overlay)
+    onePair:
+        < [stretch] [shrink] >              // for dimension implied by orientation (cannot be overlay)
 
-    twoGlue:
-        < [+glue] [-glue] * [+glue] [-glue] >  // stretch and shrink for horizontal * vertical
+    twoPair:
+        < [stretch] [shrink] * [stretch] [shrink] >  // for horizontal * vertical
 
-    glue:
+    stretch:
+        +length
+
+    shrink:
+        -length
+
+    length:
         expression [infiniteNumber]
       | infiniteNumber
 
     expression:
-        number                                 // integer ≥ 0, number of pixels
-      | $variableName                          // substitute value of the variable
-      | width widgetName                       // substitute natural width of the widget
-      | height widgetName                      // substitute natural height of the widget
+        number                              // integer ≥ 0, number of pixels
+      | $variableName                       // substitute value of the variable
+      | width widgetName                    // substitute natural width of the widget
+      | height widgetName                   // substitute natural height of the widget
       | (expression)
       | -expression
       | +expression
@@ -446,15 +453,15 @@ readability; see laygram.y in the sources for the complete definition.
       | expression * expression
       | expression / expression
       | expression % of expression
-      | expression %                           // of natural size
+      | expression %                        // of natural size
       | min(expression, ...)
       | max(expression, ...)
 
     infiniteNumber:
-        infinity                               // ℵ₀
-      | inf                                    // alternate syntax for ℵ₀
-      | inff                                   // ℵ₁
-      | infff ...                              // ℵ₂ or greater (count the f's)
+        infinity                            // ℵ₀
+      | inf                                 // alternate syntax for ℵ₀
+      | inff                                // ℵ₁
+      | infff...                            // ℵ₂ or greater (count the f's)
 
 The version of Layout that was present in Xaw3dXft 1.x and is still in Xaw3d
 did not support the overlay orientation, min, max, or the two-dimensional
