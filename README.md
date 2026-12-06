@@ -385,6 +385,108 @@ are created using XtCreateManagedWidget or XtVaCreateManagedWidget.
 
 ## <a name="newclasses"></a>Classes not present in Athena Widgets
 
+### Layout
+
+The Layout widget class does not exist in Xaw.  It was created out-of-tree
+by Keith Packard and apparently merged into Xaw3d but not Xaw.
+
+The Layout widget is described as a hierarchical, constraint-based widget or
+a TeX-style constraint widget.  It is a more powerful alternative to Form.
+
+Layout has the following resources in addition to those that it inherits from
+Core, Composite, and Constraint:
+
+Name   | Class   | RepType | Default value
+:---   | :---    | :---    | :---
+debug  | Boolean | Boolean | False
+layout | Layout  | Layout  | NULL
+
+The layout process consists of arranging "boxes."  A box can contain either a
+widget or empty space.  In each dimension (horizontal and vertical), a box
+has a natural size, a stretch amount, and a shrink amount.  An unspecified
+stretch or shrink is equal to zero.
+
+The value of the layout resource is a string that is parsed according to the
+grammar provided below.  Details have been simplified and omitted for
+readability; see laygram.y in the sources for the complete definition.
+
+    layout:
+        orientation { boxes }
+
+    orientation:
+        vertical | horizontal | overlay
+
+    box:
+        widgetName [twoGlue]                   // contained widget
+      | expression [oneGlue]                   // empty space for dimension implied by orientation (cannot be overlay)
+      | expression, expression [twoGlue]       // empty space for horizontal, vertical
+      | variableName = expression              // assign value to a variable
+      | layout                                 // nested layout
+
+    oneGlue:
+        < [+glue] [-glue] >                    // stretch and shrink for dimension implied by orientation (cannot be overlay)
+
+    twoGlue:
+        < [+glue] [-glue] * [+glue] [-glue] >  // stretch and shrink for horizontal * vertical
+
+    glue:
+        expression [infiniteNumber]
+      | infiniteNumber
+
+    expression:
+        number                                 // integer ≥ 0, number of pixels
+      | $variableName                          // substitute value of the variable
+      | width widgetName                       // substitute width of the widget in pixels
+      | height widgetName                      // substitute height of the widget in pixels
+      | (expression)
+      | -expression
+      | +expression
+      | expression + expression
+      | expression - expression
+      | expression * expression
+      | expression / expression
+      | expression % of expression
+      | expression %                           // of natural size
+      | min(expression, ...)
+      | max(expression, ...)
+
+    infiniteNumber:
+        infinity                               // ℵ₀
+      | inf                                    // alternate syntax for ℵ₀
+      | inff                                   // ℵ₁
+      | infff ...                              // ℵ₂ or greater (count the f's)
+
+The version of Layout that was present in Xaw3dXft 1.x and is still in Xaw3d
+did not support the overlay orientation, min, max, or the two-dimensional
+"expression, expression" syntax.
+
+
+### SmeThreeD
+
+(Sme = simple menu entry; BSB = bitmap-string-bitmap style)
+
+The SmeThreeD object class does not exist in Xaw.  It is a clone-and-hack of
+[ThreeD](#threed) that is inherited only by SmeBSB.  It has the following
+public resources in addition to those that it inherits from RectObj and Sme:
+
+Name                 | Class                | RepType   | Default value
+:---                 | :---                 | :---      | :---
+shadowWidth          | ShadowWidth          | Dimension | 2
+topShadowPixel       | TopShadowPixel       | Pixel     | dynamic
+bottomShadowPixel    | BottomShadowPixel    | Pixel     | dynamic
+topShadowContrast    | TopShadowContrast    | Int       | 20
+bottomShadowContrast | BottomShadowContrast | Int       | 40
+userData             | UserData             | XtPointer | NULL
+beNiceToColormap     | BeNiceToColormap     | Boolean   | True
+
+The 3D shadows on an SmeThreeD object appear only when the mouse is over it.
+The outer shadow that is always present belongs to the menu.
+
+Like ThreeD, SmeThreeD has undeclared resources topShadowPixmap and
+bottomShadowPixmap that appear to be intended for internal use only.
+
+Further details of SmeThreeD are the same as for ThreeD.
+
 ### <a name="threed"></a>ThreeD
 
 The ThreeD widget class does not exist in Xaw.  It is inherited by many other
@@ -432,50 +534,6 @@ or sunken shadows.
 
 The undeclared resources topShadowPixmap and bottomShadowPixmap appear to be
 intended for internal use only.
-
-### SmeThreeD
-
-(Sme = simple menu entry; BSB = bitmap-string-bitmap style)
-
-The SmeThreeD object class does not exist in Xaw.  It is a clone-and-hack of
-ThreeD that is inherited only by SmeBSB.  It has the following public
-resources in addition to those that it inherits from RectObj and Sme:
-
-Name                 | Class                | RepType   | Default value
-:---                 | :---                 | :---      | :---
-shadowWidth          | ShadowWidth          | Dimension | 2
-topShadowPixel       | TopShadowPixel       | Pixel     | dynamic
-bottomShadowPixel    | BottomShadowPixel    | Pixel     | dynamic
-topShadowContrast    | TopShadowContrast    | Int       | 20
-bottomShadowContrast | BottomShadowContrast | Int       | 40
-userData             | UserData             | XtPointer | NULL
-beNiceToColormap     | BeNiceToColormap     | Boolean   | True
-
-The 3D shadows on an SmeThreeD object appear only when the mouse is over it.
-The outer shadow that is always present belongs to the menu.
-
-Like ThreeD, SmeThreeD has undeclared resources topShadowPixmap and
-bottomShadowPixmap that appear to be intended for internal use only.
-
-### Layout
-
-The Layout widget class does not exist in Xaw.  It was created out-of-tree
-by Keith Packard and apparently merged into Xaw3d but not Xaw.
-
-The Layout widget is described as a hierarchical, constraint-based widget or
-a TeX-style constraint widget class intended to improve the X Toolkit
-geometry management process.  The specification of the layout is entirely
-contained in the layout resource that is interpreted at run time.
-
-Layout has the following resources in addition to those that it inherits from
-Core, Composite, and Constraint:
-
-Name   | Class   | RepType | Default value
-:---   | :---    | :---    | :---
-debug  | Boolean | Boolean | False
-layout | Layout  | Layout  | NULL
-
-The syntax of the layout resource is to be filled in here.
 
 
 ## <a name="alterations"></a>Alterations to Athena Widgets classes
