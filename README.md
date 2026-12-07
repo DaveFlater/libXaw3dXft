@@ -407,9 +407,11 @@ and vertical), a box has a natural size, an amount that it can stretch, and
 an amount that it can shrink.  An omitted stretch or shrink parameter is
 equal to zero.
 
-The value of the layout resource is a string that is parsed according to the
-grammar provided below.  Details have been simplified and omitted for
-readability; see laygram.y in the sources for the complete definition.
+The value of the layout resource is a complex structure that is normally
+produced by an automatic conversion from a string.  The type converter parses
+the string according to the grammar provided below.  Details have been
+simplified and omitted for readability; see laygram.y in the sources for the
+complete definition.
 
     layout:
         orientation { boxes }
@@ -1194,6 +1196,44 @@ sub-widgets can be retrieved by name using XtNameToWidget.
 
 Paned (Composite) creates any number of Grip widgets, all with the name
 "grip".  It only makes sense to configure them with global defaults.
+
+### <a name="noconvert"></a>String conversion does not work in ArgLists
+
+If you specify a color name in a resource string that is loaded by xrdb or
+provided in fallback resources given to Xt[Va]AppInitialize, like this:
+
+    *List.highlight: yellow
+
+It is automatically converted to a Pixel, as you would expect.  But if you
+try to do the analogous thing in an ArgList given to Xt[Va]CreateWidget, like
+this:
+
+    XtNhighlight, "yellow"
+
+It doesn't work.  Instead, the string pointer is cast directly to a Pixel,
+resulting in a weird shade of green every time.  The same calamity befalls
+the font and layout resources, generally leading to a crash as the pointer
+does not point to what the code expects.  No warning is given because
+everything is cast to XtArgVal (long).
+
+To specify these resources in an ArgList, you need to get an instance of the
+type that the resource requires (Pixel, XFontStruct, or LayoutPtr) or
+explicitly call the string-to-X converter function, which is also a pain;
+e.g.:
+
+    Pixel getPixel (Widget w, String colorname) {
+      Pixel pixel;
+      XrmValue from = {strlen(colorname), (XtPointer)colorname},
+                 to = {sizeof(pixel), (XtPointer)&pixel};
+      if (!XtConvertAndStore(w, XtRString, &from, XtRPixel, &to)) {
+        fprintf(stderr, "Conversion of %s to Pixel failed\n", colorname);
+        exit(0);
+      }
+      return pixel;
+    }
+
+This problem was *avoided* for xftFont by explicitly making the resource a
+string instead of an XftFont pointer.
 
 
 ## <a name="migration"></a>Version 1.x to 2.0 migration
