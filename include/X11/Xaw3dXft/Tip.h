@@ -49,7 +49,7 @@
   borderWidth	    BorderWidth		Dimension	1
   destroyCallback   Callback		XtCallbackList	NULL
   enable            Enable              Boolean         True
-  encoding          Encoding 	        UnsignedChar 	XawTextEncoding8bit
+  encoding          Encoding 	        XtEnum          XawTextEncoding8bit
                                       if international, XawTextEncodingMb
   font		    Font		XFontStruct*	XtDefaultFont
   fontSet           FontSet             XFontSet        XtDefaultFontSet
