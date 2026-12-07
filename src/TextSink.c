@@ -106,7 +106,7 @@ static XtResource resources[] = {
      offset(encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit},
   {XtNhighlight, XtCBackground, XtRPixel, sizeof(Pixel),
      offset(highlight), XtRString, (XtPointer)XtDefaultBackground},
-  {XtNhighlightStyle, XtCTextHighlightStyle, XtREnum,
+  {XtNhighlightStyle, XtCTextHighlightStyle, XtRTextHighlightStyle,
      sizeof(XtEnum), offset(highlightStyle), XtRImmediate,
      (XtPointer)TextHighlightReverse}
 };
@@ -285,10 +285,23 @@ XawTextInsertState state) {
     sink->text_sink.laststate = XawisOff; // Not realized
 }
 
+static Boolean CvtStringToHighlightStyle (Display *display,
+[[maybe_unused]] XrmValue *args, [[maybe_unused]] Cardinal *num_args,
+XrmValue *from, XrmValue *to, [[maybe_unused]] XtPointer *converter_data) {
+  // This array MUST match the ordering in TextSink.h.
+  char const * const enumStrings[] = {
+    "Reverse", "Background", NULL
+  };
+  return Xaw3dXftCvtStringToEnum(display, from, to, enumStrings,
+				 XtRTextHighlightStyle);
+}
+
 static void ClassInitialize () {
   XawInitializeWidgetSet();
   XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
     NULL, 0, XtCacheAll, NULL);
+  XtSetTypeConverter(XtRString, XtRTextHighlightStyle,
+    CvtStringToHighlightStyle, NULL, 0, XtCacheAll, NULL);
 }
 
 static void ClassPartInitialize (WidgetClass wc) {

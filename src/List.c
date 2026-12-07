@@ -122,13 +122,14 @@ static XtResource resources[] = {
         offset(list.callback), XtRCallback, NULL},
     {XtNhighlight, XtCBackground, XtRPixel, sizeof(Pixel),
         offset(list.highlight), XtRString, (XtPointer)XtDefaultBackground},
-    {XtNhighlightStyle, XtCListHighlightStyle, XtREnum,
+    {XtNhighlightStyle, XtCListHighlightStyle, XtRListHighlightStyle,
         sizeof(XtEnum), offset(list.highlightStyle), XtRImmediate,
         (XtPointer)ListHighlightReverse},
     {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
         offset(list.encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit}
 };
 
+static void ClassInitialize();
 static void Initialize(Widget, Widget, ArgList, Cardinal *);
 static void ChangeSize(Widget, Dimension, Dimension);
 static void Resize(Widget);
@@ -153,7 +154,7 @@ ListClassRec listClassRec = {
     /* superclass	  	*/	(WidgetClass) &simpleClassRec,
     /* class_name	  	*/	"List",
     /* widget_size	  	*/	sizeof(ListRec),
-    /* class_initialize   	*/	XawInitializeWidgetSet,
+    /* class_initialize   	*/	ClassInitialize,
     /* class_part_initialize	*/	NULL,
     /* class_inited       	*/	FALSE,
     /* initialize	  	*/	Initialize,
@@ -367,6 +368,25 @@ ChangeSize(Widget w, Dimension width, Dimension height)
 		     "List Widget: Unknown geometry return.");
 	break;
     }
+}
+
+
+static Boolean CvtStringToHighlightStyle (Display *display,
+[[maybe_unused]] XrmValue *args, [[maybe_unused]] Cardinal *num_args,
+XrmValue *from, XrmValue *to, [[maybe_unused]] XtPointer *converter_data) {
+  // This array MUST match the ordering in List.h.
+  char const * const enumStrings[] = {
+    "Reverse", "Background", NULL
+  };
+  return Xaw3dXftCvtStringToEnum(display, from, to, enumStrings,
+				 XtRListHighlightStyle);
+}
+
+
+static void ClassInitialize () {
+  XawInitializeWidgetSet();
+  XtSetTypeConverter(XtRString, XtRListHighlightStyle,
+    CvtStringToHighlightStyle, NULL, 0, XtCacheAll, NULL);
 }
 
 

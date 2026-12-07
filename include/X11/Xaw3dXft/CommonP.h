@@ -81,6 +81,10 @@ extern void Xaw3dXftCombineClips (const XRectangle *a, const XRectangle *b,
 extern int8_t Xaw3dXftCompareRectangles (const XRectangle *a,
   const XRectangle *b);
 
+// Generic type converter for enums
+extern Boolean Xaw3dXftCvtStringToEnum (Display *display, XrmValue *from,
+  XrmValue *to, char const * const *enumStrings, char const *to_type);
+
 // Type converter for XawTextEncoding
 extern Boolean Xaw3dXftCvtStringToEncoding (Display *display, XrmValue *args,
   Cardinal *num_args, XrmValue *from, XrmValue *to, XtPointer *converter_data);

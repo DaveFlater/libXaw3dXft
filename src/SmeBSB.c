@@ -85,7 +85,7 @@ static XtResource resources[] = {
      offset(foreground), XtRString, (XtPointer)XtDefaultForeground},
   {XtNhighlight, XtCBackground, XtRPixel, sizeof(Pixel),
      offset(highlight), XtRString, (XtPointer)XtDefaultBackground},
-  {XtNhighlightStyle, XtCMenuHighlightStyle, XtREnum,
+  {XtNhighlightStyle, XtCMenuHighlightStyle, XtRMenuHighlightStyle,
      sizeof(XtEnum), offset(highlightStyle), XtRImmediate,
      (XtPointer)MenuHighlightReverse},
   {XtNfont,  XtCFont, XtRFontStruct, sizeof(XFontStruct *),
@@ -110,7 +110,7 @@ static void Destroy(Widget);
 static void Initialize(Widget, Widget, ArgList, Cardinal *);
 static void Highlight(Widget);
 static void Unhighlight(Widget);
-static void ClassInitialize(void);
+static void ClassInitialize();
 static Boolean SetValues(Widget, Widget, Widget, ArgList, Cardinal *);
 static XtGeometryResult QueryGeometry(Widget, XtWidgetGeometry *, XtWidgetGeometry *);
 
@@ -477,6 +477,17 @@ static void DrawTextAndUnderline (Widget w, GC gc, XftColor *xfg) {
   }
 }
 
+static Boolean CvtStringToHighlightStyle (Display *display,
+[[maybe_unused]] XrmValue *args, [[maybe_unused]] Cardinal *num_args,
+XrmValue *from, XrmValue *to, [[maybe_unused]] XtPointer *converter_data) {
+  // This array MUST match the ordering in SmeBSB.h.
+  char const * const enumStrings[] = {
+    "Reverse", "Background", "Shadow", NULL
+  };
+  return Xaw3dXftCvtStringToEnum(display, from, to, enumStrings,
+				 XtRMenuHighlightStyle);
+}
+
 /************************************************************
  *
  * Semi-public functions
@@ -489,11 +500,13 @@ static void DrawTextAndUnderline (Widget w, GC gc, XftColor *xfg) {
  *	Returns: none.
  */
 
-static void ClassInitialize (void) {
+static void ClassInitialize () {
   XawInitializeWidgetSet();
   XtAddConverter(XtRString, XtRJustify, XmuCvtStringToJustify, NULL, 0);
   XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
     NULL, 0, XtCacheAll, NULL);
+  XtSetTypeConverter(XtRString, XtRMenuHighlightStyle,
+    CvtStringToHighlightStyle, NULL, 0, XtCacheAll, NULL);
 }
 
 /*      Function Name: Initialize

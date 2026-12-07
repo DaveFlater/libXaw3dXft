@@ -290,15 +290,8 @@ int8_t Xaw3dXftCompareRectangles (const XRectangle *a, const XRectangle *b) {
     : -1;
 }
 
-Boolean Xaw3dXftCvtStringToEncoding (Display *display,
-[[maybe_unused]] XrmValue *args, [[maybe_unused]] Cardinal *num_args,
-XrmValue *from, XrmValue *to, XtPointer *converter_data) {
-  // This array MUST match the ordering in Encoding.h.
-  // Hyphenated variants should be accepted too, but
-  char const * const enumStrings[] = {
-    "8bit", "Char2b", "UTF8", "UCS2", "UTF32", "Mb", "Wc", NULL
-  };
-
+Boolean Xaw3dXftCvtStringToEnum (Display *display, XrmValue *from,
+XrmValue *to, char const * const *enumStrings, char const *to_type) {
   assert(from && to);
   char const * const s = from->addr;
   if (to->addr == NULL) {
@@ -324,6 +317,17 @@ XrmValue *from, XrmValue *to, XtPointer *converter_data) {
     *result = num;
     return True;
   }
-  XtDisplayStringConversionWarning(display, s, XtREncoding);
+  XtDisplayStringConversionWarning(display, s, to_type);
   return False;
+}
+
+Boolean Xaw3dXftCvtStringToEncoding (Display *display,
+[[maybe_unused]] XrmValue *args, [[maybe_unused]] Cardinal *num_args,
+XrmValue *from, XrmValue *to, [[maybe_unused]] XtPointer *converter_data) {
+  // This array MUST match the ordering in Encoding.h.
+  // Hyphenated variants should be accepted too, but
+  char const * const enumStrings[] = {
+    "8bit", "Char2b", "UTF8", "UCS2", "UTF32", "Mb", "Wc", NULL
+  };
+  return Xaw3dXftCvtStringToEnum(display, from, to, enumStrings, XtREncoding);
 }
