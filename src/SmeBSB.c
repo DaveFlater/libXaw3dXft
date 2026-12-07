@@ -67,7 +67,7 @@ X11 license (as per the historical licenses that the package inherits)
 static XtResource resources[] = {
   {XtNlabel,  XtCLabel, XtRString, sizeof(String),
      offset(label), XtRString, NULL},
-  {XtNencoding, XtCEncoding, XtREnum, sizeof(XtEnum),
+  {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
      offset(encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit},
   {XtNvertSpace,  XtCVertSpace, XtRInt, sizeof(int),
      offset(vert_space), XtRImmediate, (XtPointer)25},
@@ -489,12 +489,11 @@ static void DrawTextAndUnderline (Widget w, GC gc, XftColor *xfg) {
  *	Returns: none.
  */
 
-static void
-ClassInitialize(void)
-{
-    XawInitializeWidgetSet();
-    XtAddConverter( XtRString, XtRJustify, XmuCvtStringToJustify,
-		    (XtConvertArgList)NULL, (Cardinal)0 );
+static void ClassInitialize (void) {
+  XawInitializeWidgetSet();
+  XtAddConverter(XtRString, XtRJustify, XmuCvtStringToJustify, NULL, 0);
+  XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
+    NULL, 0, XtCacheAll, NULL);
 }
 
 /*      Function Name: Initialize

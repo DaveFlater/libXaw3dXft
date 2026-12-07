@@ -115,7 +115,7 @@ static XtResource resources[] = {
     offset(international), XtRImmediate, (XtPointer)False},
   {XtNlabel, XtCLabel, XtRString, sizeof(String),
     offset(label), XtRString, NULL},
-  {XtNencoding, XtCEncoding, XtREnum, sizeof(XtEnum),
+  {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
     offset(encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit},
   {XtNinternalHeight, XtCHeight, XtRDimension, sizeof(Dimension),
     offset(internal_height), XtRImmediate, (XtPointer)2},
@@ -272,6 +272,8 @@ static void XawTipClassInitialize () {
     NULL, 0);
   XtSetTypeConverter(XtRBackingStore, XtRString, XawCvtBackingStoreToString,
     NULL, 0, XtCacheNone, NULL);
+  XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
+    NULL, 0, XtCacheAll, NULL);
 }
 
 static void XawTipInitialize (Widget req, Widget w, ArgList args,

@@ -80,3 +80,7 @@ extern void Xaw3dXftCombineClips (const XRectangle *a, const XRectangle *b,
 //  3  a == b
 extern int8_t Xaw3dXftCompareRectangles (const XRectangle *a,
   const XRectangle *b);
+
+// Type converter for XawTextEncoding
+extern Boolean Xaw3dXftCvtStringToEncoding (Display *display, XrmValue *args,
+  Cardinal *num_args, XrmValue *from, XrmValue *to, XtPointer *converter_data);

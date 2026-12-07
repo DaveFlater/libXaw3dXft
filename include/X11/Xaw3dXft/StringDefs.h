@@ -274,6 +274,7 @@ X11 license (as per the historical licenses that the package inherits)
 #define XtNwrap "wrap"
 #define XtNxftFont "xftFont"
 #define XtREdgeType "EdgeType"
+#define XtREncoding "Encoding"
 #define XtRGC "GC"
 #define XtRLayout "Layout"
 #define XtRRelief "Relief"

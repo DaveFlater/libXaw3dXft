@@ -15,6 +15,7 @@ X11 license (as per the historical licenses that the package inherits)
 #include <limits.h>
 #include <stdint.h>
 #include <string.h>
+#include <strings.h>
 #include <X11/Shell.h>
 #include <X11/Xaw3dXft/CommonP.h>
 #include <X11/Xaw3dXft/Encoding.h>
@@ -287,4 +288,42 @@ int8_t Xaw3dXftCompareRectangles (const XRectangle *a, const XRectangle *b) {
       (a->x >= b->x && ax2 <= bx2 && a->y >= b->y && ay2 <= by2) |
       (b->x >= a->x && bx2 <= ax2 && b->y >= a->y && by2 <= ay2) << 1
     : -1;
+}
+
+Boolean Xaw3dXftCvtStringToEncoding (Display *display,
+[[maybe_unused]] XrmValue *args, [[maybe_unused]] Cardinal *num_args,
+XrmValue *from, XrmValue *to, XtPointer *converter_data) {
+  // This array MUST match the ordering in Encoding.h.
+  // Hyphenated variants should be accepted too, but
+  char const * const enumStrings[] = {
+    "8bit", "Char2b", "UTF8", "UCS2", "UTF32", "Mb", "Wc", NULL
+  };
+
+  assert(from && to);
+  char const * const s = from->addr;
+  if (to->addr == NULL) {
+    static XtEnum static_result;
+    to->addr = &static_result;
+  } else {
+    if (to->size < sizeof(XtEnum)) {
+      to->size = sizeof(XtEnum);
+      return False;
+    }
+  }
+  to->size = sizeof(XtEnum);
+  XtEnum *result = (XtEnum *)to->addr;
+
+  uint8_t i;
+  for (i=0; enumStrings[i]; ++i)
+    if (!strcasecmp(s, enumStrings[i])) {
+      *result = i;
+      return True;
+    }
+  unsigned num;
+  if (sscanf(s, "%u", &num) == 1 && num < i) {
+    *result = num;
+    return True;
+  }
+  XtDisplayStringConversionWarning(display, s, XtREncoding);
+  return False;
 }

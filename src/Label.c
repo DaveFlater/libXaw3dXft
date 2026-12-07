@@ -93,7 +93,7 @@ static XtResource resources[] = {
         offset(label.fontset),XtRString, XtDefaultFontSet},
     {XtNlabel,  XtCLabel, XtRString, sizeof(String),
 	offset(label.label), XtRString, NULL},
-    {XtNencoding, XtCEncoding, XtREnum, sizeof(XtEnum),
+    {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
 	offset(label.encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit},
     {XtNjustify, XtCJustify, XtRJustify, sizeof(XtJustify),
 	offset(label.justify), XtRImmediate, (XtPointer)XtJustifyCenter},
@@ -183,12 +183,9 @@ WidgetClass labelWidgetClass = (WidgetClass)&labelClassRec;
 
 #define VisualOf(w) (w->label.visual)
 
-static void
-ClassInitialize(void)
-{
-    XawInitializeWidgetSet();
-    XtAddConverter( XtRString, XtRJustify, XmuCvtStringToJustify,
-		    (XtConvertArgList)NULL, 0 );
+static void ClassInitialize (void) {
+  XawInitializeWidgetSet();
+  XtAddConverter(XtRString, XtRJustify, XmuCvtStringToJustify, NULL, 0);
 }
 
 /*

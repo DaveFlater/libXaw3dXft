@@ -72,7 +72,7 @@ static XtResource resources[] = {
        offset(string), XtRString, NULL},
     {XtNlength, XtCLength, XtRInt, sizeof (int),
        offset(string_length), XtRInt, (XtPointer) &magic_value},
-    {XtNencoding, XtCEncoding, XtREnum, sizeof(XtEnum),
+    {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
        offset(encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit},
     {XtNinternational, XtCInternational, XtRBoolean, sizeof(Boolean),
        offset(international), XtRImmediate, (XtPointer) FALSE},
@@ -89,7 +89,7 @@ static XtResource resources[] = {
 };
 #undef offset
 
-static void ClassInitialize(void);
+static void ClassInitialize();
 static void ClassPartInitialize(WidgetClass);
 static void Initialize(Widget, Widget, ArgList, Cardinal *);
 static void SetSelection(Widget, XawTextPosition, XawTextPosition, Atom);
@@ -154,12 +154,12 @@ TextSrcClassRec textSrcClassRec = {
 
 WidgetClass textSrcObjectClass = (WidgetClass)&textSrcClassRec;
 
-static void
-ClassInitialize(void)
-{
+static void ClassInitialize () {
   XawInitializeWidgetSet();
   XtAddConverter(XtRString, XtREditMode, CvtStringToEditMode, NULL, 0);
   XtAddConverter(XtRString, XtRTextType, CvtStringToTextType, NULL, 0);
+  XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
+    NULL, 0, XtCacheAll, NULL);
 }
 
 

@@ -60,6 +60,7 @@ X11 license (as per the historical licenses that the package inherits)
  *
  ****************************************************************/
 
+static void ClassInitialize();
 static void ClassPartInitialize(WidgetClass);
 static void Initialize(Widget, Widget, ArgList, Cardinal *);
 static void Destroy(Widget);
@@ -101,7 +102,7 @@ static XtResource resources[] = {
      offset(international), XtRImmediate, (XtPointer) FALSE},
   {XtNxftFont, XtCXftFont, XtRString, sizeof(String),
      offset(xftfontname), XtRString, NULL},
-  {XtNencoding, XtCEncoding, XtREnum, sizeof(XtEnum),
+  {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
      offset(encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit},
   {XtNhighlight, XtCBackground, XtRPixel, sizeof(Pixel),
      offset(highlight), XtRString, (XtPointer)XtDefaultBackground},
@@ -118,7 +119,7 @@ TextSinkClassRec textSinkClassRec = {
     /* superclass	  	*/	(WidgetClass) SuperClass,
     /* class_name	  	*/	"TextSink",
     /* widget_size	  	*/	sizeof(TextSinkRec),
-    /* class_initialize   	*/	XawInitializeWidgetSet,
+    /* class_initialize   	*/	ClassInitialize,
     /* class_part_initialize	*/	ClassPartInitialize,
     /* class_inited       	*/	FALSE,
     /* initialize	  	*/	Initialize,
@@ -282,6 +283,12 @@ XawTextInsertState state) {
     }
   } else
     sink->text_sink.laststate = XawisOff; // Not realized
+}
+
+static void ClassInitialize () {
+  XawInitializeWidgetSet();
+  XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
+    NULL, 0, XtCacheAll, NULL);
 }
 
 static void ClassPartInitialize (WidgetClass wc) {

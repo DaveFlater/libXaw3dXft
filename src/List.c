@@ -125,7 +125,7 @@ static XtResource resources[] = {
     {XtNhighlightStyle, XtCListHighlightStyle, XtREnum,
         sizeof(XtEnum), offset(list.highlightStyle), XtRImmediate,
         (XtPointer)ListHighlightReverse},
-    {XtNencoding, XtCEncoding, XtREnum, sizeof(XtEnum),
+    {XtNencoding, XtCEncoding, XtREncoding, sizeof(XtEnum),
         offset(list.encoding), XtRImmediate, (XtPointer)XawTextEncoding8bit}
 };
 

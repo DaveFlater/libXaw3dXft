@@ -365,10 +365,7 @@ encoding for everything, you would put the following in your .Xresources file
 that is loaded by xrdb:
 
     *xftFont: Libertinus Serif-16
-    *encoding: 2
-
-(2 is the numeric value assigned to the enum XawTextEncodingUTF8 in
-[Encoding.h](#encodings).)
+    *encoding: UTF8
 
 To achieve the same global effect in application code, you could supply the
 resource strings as fallback resources to Xt[Va]AppInitialize or
@@ -376,7 +373,7 @@ XtAppSetFallbackResources:
 
     String fallbackResources[] = {
       "*xftFont: Libertinus Serif-16",
-      "*encoding: 2",
+      "*encoding: UTF8",
       NULL
     };
     Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,

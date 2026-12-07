@@ -49,13 +49,14 @@ SOFTWARE.
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
-#include <X11/Xaw3dXft/Xaw3dP.h>
 #include <stdio.h>
 #include <X11/IntrinsicP.h>
 #include <X11/StringDefs.h>
-#include <X11/Xaw3dXft/XawInit.h>
-#include <X11/Xaw3dXft/SimpleP.h>
 #include <X11/Xmu/Drawing.h>
+#include <X11/Xaw3dXft/CommonP.h>
+#include <X11/Xaw3dXft/SimpleP.h>
+#include <X11/Xaw3dXft/Xaw3dP.h>
+#include <X11/Xaw3dXft/XawInit.h>
 
 #define offset(field) XtOffsetOf(SimpleRec, simple.field)
 
@@ -124,23 +125,22 @@ SimpleClassRec simpleClassRec = {
 
 WidgetClass simpleWidgetClass = (WidgetClass)&simpleClassRec;
 
-static void
-ClassInitialize(void)
-{
-    static XtConvertArgRec convertArg[] = {
-        {XtWidgetBaseOffset, (XtPointer) XtOffsetOf(WidgetRec, core.screen),
-	     sizeof(Screen *)},
-        {XtResourceString, (XtPointer) XtNpointerColor, sizeof(Pixel)},
-        {XtResourceString, (XtPointer) XtNpointerColorBackground,
-	     sizeof(Pixel)},
-        {XtWidgetBaseOffset, (XtPointer) XtOffsetOf(WidgetRec, core.colormap),
-	     sizeof(Colormap)}
-    };
+static void ClassInitialize () {
+  static XtConvertArgRec convertArg[] = {
+    {XtWidgetBaseOffset, (XtPointer) XtOffsetOf(WidgetRec, core.screen),
+     sizeof(Screen *)},
+    {XtResourceString, (XtPointer) XtNpointerColor, sizeof(Pixel)},
+    {XtResourceString, (XtPointer) XtNpointerColorBackground,
+     sizeof(Pixel)},
+    {XtWidgetBaseOffset, (XtPointer) XtOffsetOf(WidgetRec, core.colormap),
+     sizeof(Colormap)}
+  };
 
-    XawInitializeWidgetSet();
-    XtSetTypeConverter( XtRString, XtRColorCursor, XmuCvtStringToColorCursor,
-		       convertArg, XtNumber(convertArg),
-		       XtCacheByDisplay, (XtDestructor)NULL);
+  XawInitializeWidgetSet();
+  XtSetTypeConverter(XtRString, XtRColorCursor, XmuCvtStringToColorCursor,
+    convertArg, XtNumber(convertArg), XtCacheByDisplay, (XtDestructor)NULL);
+  XtSetTypeConverter(XtRString, XtREncoding, Xaw3dXftCvtStringToEncoding,
+    NULL, 0, XtCacheAll, NULL);
 }
 
 static void
