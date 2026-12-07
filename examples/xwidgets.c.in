@@ -293,7 +293,7 @@ static void Quit ([[maybe_unused]] Widget widget,
                   XtPointer clientData,
                   [[maybe_unused]] XtPointer callData)
 {
-    fprintf(stderr, "command callback.\n");
+    fprintf(stderr, "Command callback.\n");
     XtDestroyWidget((Widget)clientData);
 }
 

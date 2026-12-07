@@ -1,0 +1,77 @@
+/*
+  Simple use of Layout that is compatible with Xaw3d
+
+  Copyright © 2026 David Flater
+  X11 license (as per the historical licenses that the package inherits)
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sysexits.h>
+#include <X11/StringDefs.h>
+#include "prefs.h"
+
+#if WIDGETS == 0
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+  printf("This example is not supported by Xaw.\n");
+  return EX_OK;
+}
+#else
+
+#include <@INCLUDEPATH@/Command.h>
+#include <@INCLUDEPATH@/Label.h>
+#include <@INCLUDEPATH@/Layout.h>
+
+void exitCallback ([[maybe_unused]] Widget w,
+                   [[maybe_unused]] XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  exit(EX_OK);
+}
+
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+
+  // Providing a string for XtNlayout in XtCreateManagedWidget does not work.
+  // The -1 glue reproduces a trick often used in Xaw apps to merge the
+  // border lines of adjoining widgets.
+  String fallbackResources[] = {
+    favoriteFontResource,
+    "*Layout.layout: vertical {   \
+         horizontal {             \
+           Compressible <-inf *>  \
+           -1                     \
+           Stretchable <+inf *>   \
+           -1                     \
+           Rigid                  \
+         }                        \
+         2 <+inf -2>              \
+         horizontal {             \
+           0 <+inf>               \
+           Exit                   \
+           0 <+inf>		  \
+         }                        \
+       }",
+    NULL
+  };
+
+  XtAppContext appContext;
+  Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+    &argc, argv, fallbackResources, NULL);
+  Widget layoutWidget = XtVaCreateManagedWidget("Layout", layoutWidgetClass,
+    appShell, NULL);
+  (void) XtVaCreateManagedWidget("Compressible", labelWidgetClass,
+    layoutWidget, NULL);
+  (void) XtVaCreateManagedWidget("Stretchable", labelWidgetClass,
+    layoutWidget, NULL);
+  (void) XtVaCreateManagedWidget("Rigid", labelWidgetClass,
+    layoutWidget, NULL);
+  Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
+    layoutWidget, NULL);
+
+  XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
+
+  XtRealizeWidget(appShell);
+  XtAppMainLoop(appContext);
+  return EX_SOFTWARE;
+}
+
+#endif
