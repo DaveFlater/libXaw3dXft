@@ -1,4 +1,4 @@
 noinst_PROGRAMS = Char2b Layout1 xwidgets
-Char2b_SOURCES = Char2b.c prefs.h xlogo64.h
-Layout1_SOURCES = Layout1.c prefs.h xlogo64.h
-xwidgets_SOURCES = xwidgets.c prefs.h xlogo64.h
+Char2b_SOURCES = Char2b.c
+Layout1_SOURCES = Layout1.c
+xwidgets_SOURCES = xwidgets.c
