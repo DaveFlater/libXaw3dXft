@@ -370,8 +370,19 @@ that is loaded by xrdb:
 (2 is the numeric value assigned to the enum XawTextEncodingUTF8 in
 [Encoding.h](#encodings).)
 
-To achieve the same global effect in application code, you could do this
-right after opening the display:
+To achieve the same global effect in application code, you could supply the
+resource strings as fallback resources to Xt[Va]AppInitialize or
+XtAppSetFallbackResources:
+
+    String fallbackResources[] = {
+      "*xftFont: Libertinus Serif-16",
+      "*encoding: 2",
+      NULL
+    };
+    Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+      &argc, argv, fallbackResources, NULL);
+
+Or, you could do this after initializing:
 
     XrmDatabase database = XrmGetDatabase(display);
     XrmPutStringResource(&database, "*xftFont", "Libertinus Serif-16");
@@ -379,8 +390,8 @@ right after opening the display:
     XrmValue rmval = {sizeof(XtEnum), &encoding};
     XrmPutResource(&database, "*encoding", XtREnum, &rmval);
 
-Of course, the resources can also be set on an individual basis when widgets
-are created using XtCreateManagedWidget or XtVaCreateManagedWidget.
+The resources can also be set on an individual basis when widgets are created
+using Xt[Va]CreateManagedWidget.
 
 
 ## <a name="newclasses"></a>Classes not present in Athena Widgets
