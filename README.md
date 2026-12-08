@@ -190,6 +190,10 @@ file:
       XawTextEncodingWc     = 6  // wchar_t, wide string [δ]
     } XawTextEncoding;
 
+When the encoding must be specified as a string, such as in resource files,
+the identifiers are "8bit", "Char2b", etc.  The numeric values are also
+accepted.
+
 Notes:
 
 \[α\] 8bit and Char2b are the encodings supported by XDrawString and
@@ -362,7 +366,8 @@ warning.  🤷
 
 To make Xaw3dXft default to using 16 point Libertinus Serif font and UTF-8
 encoding for everything, you would put the following in your .Xresources file
-that is loaded by xrdb:
+that is loaded by xrdb or in the application defaults file for a particular
+application:
 
     *xftFont: Libertinus Serif-16
     *encoding: UTF8
@@ -647,6 +652,10 @@ The values of the highlightStyle resource are as follows:
       ListHighlightBackground=1  // Paint background with highlight color
     } ListHighlightStyle;
 
+When the highlight style must be specified as a string, such as in resource
+files, the identifiers are "Reverse" and "Background".  The numeric values
+are also accepted.
+
 The highlight resource gives the alternate background color that is used
 when highlightStyle is ListHighlightBackground.
 
@@ -841,6 +850,10 @@ The values of the highlightStyle resource are as follows:
       MenuHighlightShadow=2      // Add shadows, do not change colors
     } MenuHighlightStyle;
 
+When the highlight style must be specified as a string, such as in resource
+files, the identifiers are "Reverse", "Background", and "Shadow".  The
+numeric values are also accepted.
+
 The highlight resource gives the alternate background color that is used
 when highlightStyle is MenuHighlightBackground.
 
@@ -904,6 +917,10 @@ The values of the highlightStyle resource are as follows:
       TextHighlightReverse=0,    // Reverse foreground and background colors
       TextHighlightBackground=1  // Paint background with highlight color
     } TextHighlightStyle;
+
+When the highlight style must be specified as a string, such as in resource
+files, the identifiers are "Reverse" and "Background".  The numeric values
+are also accepted.
 
 The highlight resource gives the alternate background color that is used
 when highlightStyle is TextHighlightBackground.
