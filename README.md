@@ -403,12 +403,9 @@ using Xt[Va]CreateManagedWidget.
 The Layout widget class does not exist in Xaw.  It was created out-of-tree
 by Keith Packard and apparently merged into Xaw3d but not Xaw.
 
-The Layout widget is described as a hierarchical, constraint-based widget or
-a TeX-style constraint widget.  It is an alternative to Form that follows a
-different model for defining the layout.
-
-Layout has the following resources in addition to those that it inherits from
-Core, Composite, and Constraint:
+Layout is an alternative to Form that defines the layout with hierarchical,
+TeX-style constraints.  It has the following resources in addition to those
+that it inherits from Core, Composite, and Constraint:
 
 Name   | Class   | RepType | Default value
 :---   | :---    | :---    | :---
@@ -421,11 +418,10 @@ and vertical), a box has a natural size, an amount that it can stretch, and
 an amount that it can shrink.  An omitted stretch or shrink parameter is
 equal to zero.
 
-The value of the layout resource is a complex structure that is most easily
-produced by the automatic conversion from a resource string.  The type
-converter parses the string according to the grammar provided below.  Details
-have been simplified and omitted for readability; see laygram.y in the
-sources for the complete definition.
+The layout resource is most easily set by automatic conversion from a
+resource string.  The string is parsed according to the grammar provided
+below.  Details have been simplified and omitted for readability; see
+laygram.y in the sources for the complete definition.
 
     layout:
         orientation { boxes }
