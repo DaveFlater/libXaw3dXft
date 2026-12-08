@@ -51,14 +51,7 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     } XChar2b;
   */
 
-  // An xftFont default would override the core font on the Label unless it
-  // was explicitly changed back to NULL in the ArgList.
-  #if WIDGETS == 2
-  String fallbackResources[] = {"*Exit.xftFont: " favoriteXftFont, NULL};
-  #else
-  String fallbackResources[] = {"*Exit.font: " favoriteCoreFont, NULL};
-  #endif
-
+  String fallbackResources[] = {favoriteFontResource, NULL};
   XtAppContext appContext;
   Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
     &argc, argv, fallbackResources, NULL);
@@ -74,10 +67,15 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
   Widget formWidget = XtVaCreateManagedWidget("Form", formWidgetClass,
     appShell, NULL);
   Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, formWidget,
-    XtNfont, GB2312Font,
+    XtNfont, GB2312Font,       // Use *this* core font
     XtNlabel, GB2312Label,
+    XtNinternational, False,   // Do not let font set override it
     XtNencoding, XawTextEncodingChar2b,
+    #if WIDGETS == 2
+    XtNxftFont, NULL,          // Do not let Xft font override it
+    #endif
     NULL);
+  // Favorite font still applies to the Exit button
   Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
     formWidget, XtNfromVert, label, NULL);
 
