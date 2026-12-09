@@ -416,12 +416,17 @@ The layout process consists of arranging "boxes."  A box can contain either a
 widget or empty space, which is called "glue."  In each dimension (horizontal
 and vertical), a box has a natural size, an amount that it can stretch, and
 an amount that it can shrink.  An omitted stretch or shrink parameter is
-equal to zero.
+equal to zero.  A mostly\* complete description of the algorithm is provided
+in Keith Packard, The Layout widget:  A hierarchical constraint based widget,
+Seventh Annual X Technical Conference, 1993.  A copy of this paper is
+included in [XConf93_Layout.tar.xz](Docs_old/Layout/XConf93_Layout.tar.xz) as
+layout.ps.
 
 The layout resource is most easily set by automatic conversion from a
-resource string.  The string is parsed according to the grammar provided
-below.  Details have been simplified and omitted for readability; see
-laygram.y in the sources for the complete definition.
+resource string as demonstrated in the [Layout1
+example](examples/Layout1.c.in).  The resource string is parsed according to
+the grammar provided below.  Details have been simplified and omitted for
+readability; see laygram.y in the sources for the complete definition.
 
     layout:
         orientation { boxes }
@@ -475,9 +480,10 @@ laygram.y in the sources for the complete definition.
       | inff                                // ℵ₁
       | infff...                            // ℵ₂ or greater (count the f's)
 
-The version of Layout that was present in Xaw3dXft 1.x and is still in Xaw3d
-did not support the overlay orientation, min, max, or the two-dimensional
-"expression, expression" syntax.
+\* The older version of Layout that is described in \[Packard 1993\], was
+present in Xaw3dXft 1.x, and still is in Xaw3d does not support the overlay
+orientation, min, max, or the two-dimensional "expression, expression" syntax
+for glue.
 
 
 ### SmeThreeD
