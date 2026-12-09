@@ -1,4 +1,5 @@
-noinst_PROGRAMS = Char2b Layout1 xwidgets
+noinst_PROGRAMS = Char2b Layout1 Layout2 xwidgets
 Char2b_SOURCES = Char2b.c
 Layout1_SOURCES = Layout1.c
+Layout2_SOURCES = Layout2.c
 xwidgets_SOURCES = xwidgets.c

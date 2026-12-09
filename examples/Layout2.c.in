@@ -1,0 +1,72 @@
+/*
+  Layout using 2-dimensional glue
+
+  Copyright © 2026 David Flater
+  X11 license (as per the historical licenses that the package inherits)
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sysexits.h>
+#include <X11/StringDefs.h>
+#include "prefs.h"
+
+#if WIDGETS < 2
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+  printf("This example is not supported by Xaw or Xaw3d.\n");
+  return EX_OK;
+}
+#else
+
+#include <@INCLUDEPATH@/Command.h>
+#include <@INCLUDEPATH@/Label.h>
+#include <@INCLUDEPATH@/Layout.h>
+
+void exitCallback ([[maybe_unused]] Widget w,
+                   [[maybe_unused]] XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  exit(EX_OK);
+}
+
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+
+  /*
+    I struggle to think of a useful use case for 2-dimensional glue.  In this
+    example, the 2D glue in the middle determines the width of the layout
+    because it is the most rigid child on the off axis ("normal to the axis
+    of the box") as described in [Packard 1993].
+  */
+
+  String fallbackResources[] = {
+    favoriteFontResource,
+    "*Layout.layout: vertical {   \
+         Label <+inf -inf *>      \
+         (3 * width Label), height Label <* +inf -100%> \
+         horizontal {             \
+           0 <+inf>               \
+           Exit                   \
+           0 <+inf>		  \
+         }                        \
+       }",
+    NULL
+  };
+
+  XtAppContext appContext;
+  Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+    &argc, argv, fallbackResources, NULL);
+  Widget layoutWidget = XtVaCreateManagedWidget("Layout", layoutWidgetClass,
+    appShell, NULL);
+  (void) XtVaCreateManagedWidget("Label", labelWidgetClass, layoutWidget,
+    XtNlabel, "↓ Wide glue ↓", XtNencoding, XawTextEncodingUTF8,
+    XtNborderWidth, 0, NULL);
+  Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
+    layoutWidget, NULL);
+
+  XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
+
+  XtRealizeWidget(appShell);
+  XtAppMainLoop(appContext);
+  return EX_SOFTWARE;
+}
+
+#endif
