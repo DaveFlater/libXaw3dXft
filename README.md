@@ -411,6 +411,7 @@ Name   | Class   | RepType | Default value
 :---   | :---    | :---    | :---
 debug  | Boolean | Boolean | False
 layout | Layout  | Layout  | NULL
+resize | Resize  | Boolean | False
 
 The layout process consists of arranging "boxes."  A box can contain either a
 widget or empty space, which is called "glue."  In each dimension (horizontal
