@@ -505,7 +505,8 @@ CreateGC (Widget w)
 
     gcValues.foreground = sbw->scrollbar.foreground;
     gcValues.background = sbw->core.background_pixel;
-    mask = GCForeground | GCBackground;
+    gcValues.graphics_exposures = False;
+    mask = GCForeground | GCBackground | GCGraphicsExposures;
 
     if (sbw->scrollbar.thumb != None) {
 	if (depth == 1) {

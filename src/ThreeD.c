@@ -171,13 +171,14 @@ AllocTopShadowGC (Widget w)
     ThreeDWidget	tdw = (ThreeDWidget) w;
     XtGCMask		valuemask;
     XGCValues		myXGCV;
+    myXGCV.graphics_exposures = False;
 
     if (ShouldStipple(tdw)) {
-	valuemask = GCTile | GCFillStyle;
+	valuemask = GCTile | GCFillStyle | GCGraphicsExposures;
 	myXGCV.tile = tdw->threeD.top_shadow_pxmap;
 	myXGCV.fill_style = FillTiled;
     } else {
-	valuemask = GCForeground;
+	valuemask = GCForeground | GCGraphicsExposures;
 	myXGCV.foreground = tdw->threeD.top_shadow_pixel;
     }
     tdw->threeD.top_shadow_GC = XtGetGC(w, valuemask, &myXGCV);
@@ -189,13 +190,14 @@ AllocBotShadowGC (Widget w)
     ThreeDWidget	tdw = (ThreeDWidget) w;
     XtGCMask		valuemask;
     XGCValues		myXGCV;
+    myXGCV.graphics_exposures = False;
 
     if (ShouldStipple(tdw)) {
-	valuemask = GCTile | GCFillStyle;
+	valuemask = GCTile | GCFillStyle | GCGraphicsExposures;
 	myXGCV.tile = tdw->threeD.bot_shadow_pxmap;
 	myXGCV.fill_style = FillTiled;
     } else {
-	valuemask = GCForeground;
+	valuemask = GCForeground | GCGraphicsExposures;
 	myXGCV.foreground = tdw->threeD.bot_shadow_pixel;
     }
     tdw->threeD.bot_shadow_GC = XtGetGC(w, valuemask, &myXGCV);

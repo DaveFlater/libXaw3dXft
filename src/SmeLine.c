@@ -161,10 +161,10 @@ CreateGC(Widget w)
 {
     SmeLineObject entry = (SmeLineObject) w;
     XGCValues values;
-    XtGCMask mask = GCForeground | GCGraphicsExposures | GCLineWidth ;
+    XtGCMask mask = GCForeground | GCGraphicsExposures | GCLineWidth;
 
     values.foreground = entry->sme_line.foreground;
-    values.graphics_exposures = FALSE;
+    values.graphics_exposures = False;
     values.line_width = entry->sme_line.line_width;
 
     if (entry->sme_line.stipple != XtUnspecifiedPixmap) {

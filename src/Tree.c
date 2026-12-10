@@ -210,8 +210,9 @@ initialize_dimensions (Dimension **listp, int *sizep, int n)
 static GC
 get_tree_gc (TreeWidget w)
 {
-    XtGCMask valuemask = GCBackground | GCForeground;
+    XtGCMask valuemask = GCBackground | GCForeground | GCGraphicsExposures;
     XGCValues values;
+    values.graphics_exposures = False;
 
     values.background = w->core.background_pixel;
     values.foreground = w->tree.foreground;

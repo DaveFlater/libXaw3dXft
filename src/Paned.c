@@ -1174,13 +1174,14 @@ GetGCs(Widget w)
     PanedWidget pw = (PanedWidget) w;
     XtGCMask valuemask;
     XGCValues values;
+    values.graphics_exposures = False;
 
 /*
  * Draw pane borders in internal border color.
  */
 
     values.foreground = pw->paned.internal_bp;
-    valuemask = GCForeground;
+    valuemask = GCForeground | GCGraphicsExposures;
     pw->paned.normgc = XtGetGC(w, valuemask, &values);
 
 /*
@@ -1188,7 +1189,7 @@ GetGCs(Widget w)
  */
 
     values.foreground = pw->core.background_pixel;
-    valuemask = GCForeground;
+    valuemask = GCForeground | GCGraphicsExposures;
     pw->paned.invgc = XtGetGC(w, valuemask, &values);
 
 /*
@@ -1198,7 +1199,8 @@ GetGCs(Widget w)
     values.function = GXinvert;
     values.plane_mask = pw->paned.internal_bp ^ pw->core.background_pixel;
     values.subwindow_mode = IncludeInferiors;
-    valuemask = GCPlaneMask | GCFunction | GCSubwindowMode;
+    valuemask = GCPlaneMask | GCFunction | GCSubwindowMode |
+      GCGraphicsExposures;
     pw->paned.flipgc = XtGetGC(w, valuemask, &values);
 }
 

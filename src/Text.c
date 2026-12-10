@@ -648,6 +648,8 @@ Initialize(Widget request, Widget new, ArgList args, Cardinal *num_args)
   ctx->text.updateTo = (XawTextPosition *) XtMalloc((unsigned) ONE);
   ctx->text.numranges = ctx->text.maxranges = 0;
   ctx->text.gc = DefaultGCOfScreen(XtScreen(ctx));  // FIXME
+  // Note that text.gc is used with XCopyArea for scrolling and must have
+  // GraphicsExpose events enabled.
   ctx->text.hasfocus = FALSE;
   ctx->text.update_disabled = FALSE;
   ctx->text.old_insert = -1;

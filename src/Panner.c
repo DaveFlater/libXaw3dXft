@@ -209,11 +209,11 @@ WidgetClass pannerWidgetClass = (WidgetClass) &pannerClassRec;
 static void
 reset_shadow_gc (PannerWidget pw)	/* used when resources change */
 {
-    XtGCMask valuemask = GCForeground;
+    XtGCMask valuemask;
     XGCValues values;
-    unsigned long   pixels[3];
+    unsigned long pixels[3];
 
-    if (pw->panner.shadow_gc) XtReleaseGC ((Widget) pw, pw->panner.shadow_gc);
+    if (pw->panner.shadow_gc) XtReleaseGC((Widget) pw, pw->panner.shadow_gc);
 
     pixels[0] = pw->panner.foreground;
     pixels[1] = pw->core.background_pixel;
@@ -245,14 +245,17 @@ reset_shadow_gc (PannerWidget pw)	/* used when resources change */
 	valuemask |= GCLineWidth;
     }
 
-    pw->panner.shadow_gc = XtGetGC ((Widget) pw, valuemask, &values);
+    valuemask |= GCGraphicsExposures;
+    values.graphics_exposures = False;
+    pw->panner.shadow_gc = XtGetGC((Widget) pw, valuemask, &values);
 }
 
 static void
 reset_slider_gc (PannerWidget pw)	/* used when resources change */
 {
-    XtGCMask valuemask = GCForeground;
+    XtGCMask valuemask = GCForeground | GCGraphicsExposures;
     XGCValues values;
+    values.graphics_exposures = False;
 
     if (pw->panner.slider_gc) XtReleaseGC ((Widget) pw, pw->panner.slider_gc);
 
@@ -267,9 +270,10 @@ reset_xor_gc (PannerWidget pw)		/* used when resources change */
     if (pw->panner.xor_gc) XtReleaseGC ((Widget) pw, pw->panner.xor_gc);
 
     if (pw->panner.rubber_band) {
-	XtGCMask valuemask = (GCForeground | GCFunction);
+	XtGCMask valuemask = GCForeground | GCFunction | GCGraphicsExposures;
 	XGCValues values;
 	Pixel tmp;
+	values.graphics_exposures = False;
 
 	tmp = ((pw->panner.foreground == pw->core.background_pixel) ?
 	       pw->panner.shadow_color : pw->panner.foreground);

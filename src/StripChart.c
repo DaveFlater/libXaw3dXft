@@ -159,15 +159,21 @@ static void
 CreateGC(StripChartWidget w, unsigned int which)
 {
   XGCValues	myXGCV;
+  myXGCV.graphics_exposures = False;
 
   if (which & FOREGROUND) {
     myXGCV.foreground = w->strip_chart.fgpixel;
-    w->strip_chart.fgGC = XtGetGC((Widget) w, GCForeground, &myXGCV);
+    w->strip_chart.fgGC = XtGetGC((Widget) w, GCForeground |
+      GCGraphicsExposures, &myXGCV);
   }
 
+  // hiGC is used with XCopyArea.  StripChart wants the GraphicsExpose
+  // events.
   if (which & HIGHLIGHT) {
     myXGCV.foreground = w->strip_chart.hipixel;
-    w->strip_chart.hiGC = XtGetGC((Widget) w, GCForeground, &myXGCV);
+    myXGCV.graphics_exposures = True;
+    w->strip_chart.hiGC = XtGetGC((Widget) w, GCForeground |
+      GCGraphicsExposures, &myXGCV);
   }
 }
 

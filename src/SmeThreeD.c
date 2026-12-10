@@ -169,13 +169,14 @@ AllocTopShadowGC (Widget w)
     SmeThreeDObject	tdo = (SmeThreeDObject) w;
     XtGCMask		valuemask;
     XGCValues		myXGCV;
+    myXGCV.graphics_exposures = False;
 
     if (ShouldStipple(tdo)) {
-	valuemask = GCTile | GCFillStyle;
+	valuemask = GCTile | GCFillStyle | GCGraphicsExposures;
 	myXGCV.tile = tdo->sme_threeD.top_shadow_pxmap;
 	myXGCV.fill_style = FillTiled;
     } else {
-	valuemask = GCForeground;
+	valuemask = GCForeground | GCGraphicsExposures;
 	myXGCV.foreground = tdo->sme_threeD.top_shadow_pixel;
     }
     tdo->sme_threeD.top_shadow_GC = XtGetGC(w, valuemask, &myXGCV);
@@ -187,13 +188,14 @@ AllocBotShadowGC (Widget w)
     SmeThreeDObject	tdo = (SmeThreeDObject) w;
     XtGCMask		valuemask;
     XGCValues		myXGCV;
+    myXGCV.graphics_exposures = False;
 
     if (ShouldStipple(tdo)) {
-	valuemask = GCTile | GCFillStyle;
+	valuemask = GCTile | GCFillStyle | GCGraphicsExposures;
 	myXGCV.tile = tdo->sme_threeD.bot_shadow_pxmap;
 	myXGCV.fill_style = FillTiled;
     } else {
-	valuemask = GCForeground;
+	valuemask = GCForeground | GCGraphicsExposures;
 	myXGCV.foreground = tdo->sme_threeD.bot_shadow_pixel;
     }
     tdo->sme_threeD.bot_shadow_GC = XtGetGC(w, valuemask, &myXGCV);
