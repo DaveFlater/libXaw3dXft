@@ -91,6 +91,8 @@ static char defaultTranslations[] =
     "<Btn1Down>:   StartScroll(Forward) \n\
      <Btn2Down>:   StartScroll(Continuous) MoveThumb() NotifyThumb() \n\
      <Btn3Down>:   StartScroll(Backward) \n\
+     <Btn4Down>:   HandleMouseWheel()\n\
+     <Btn5Down>:   HandleMouseWheel()\n\
      <Btn2Motion>: MoveThumb() NotifyThumb() \n\
      <BtnUp>:      NotifyScroll(Proportional) EndScroll()";
 #ifdef bogusScrollKeys
@@ -145,7 +147,11 @@ static XtResource resources[] = {
   {XtNpickTop, XtCPickTop, XtRBoolean, sizeof(Boolean),
        Offset(scrollbar.pick_top), XtRBoolean, (XtPointer) False},
   {XtNminimumThumb, XtCMinimumThumb, XtRDimension, sizeof(Dimension),
-       Offset(scrollbar.min_thumb), XtRImmediate, (XtPointer) 7}
+       Offset(scrollbar.min_thumb), XtRImmediate, (XtPointer) 7},
+  {XtNmouseWheel, XtCMouseWheel, XtRInt, sizeof(int),
+       Offset(scrollbar.mouseWheel), XtRImmediate, (XtPointer)0},
+  {XtNscrollIncrement, XtCScrollIncrement, XtRDimension, sizeof(Dimension),
+       Offset(scrollbar.scrollIncrement), XtRImmediate, (XtPointer)0}
 };
 #undef Offset
 
@@ -170,14 +176,14 @@ static void EndScroll(Widget, XEvent *, String *, Cardinal *);
 static XtActionsRec actions[] = {
 #ifdef XAW_ARROW_SCROLLBARS
     {"HandleThumb",	HandleThumb},
-    {"HandleMouseWheel",	XawHandleMouseWheel},
 #else
     {"StartScroll",     StartScroll},
 #endif
     {"MoveThumb",	MoveThumb},
     {"NotifyThumb",	NotifyThumb},
     {"NotifyScroll",	NotifyScroll},
-    {"EndScroll",	EndScroll}
+    {"EndScroll",	EndScroll},
+    {"HandleMouseWheel",  XawScrollbarMouseWheel}
 };
 
 
@@ -243,6 +249,13 @@ ClassInitialize(void)
     XawInitializeWidgetSet();
     XtAddConverter( XtRString, XtROrientation, XmuCvtStringToOrientation,
 		    (XtConvertArgList)NULL, (Cardinal)0 );
+}
+
+static Dimension effectiveIncrement (ScrollbarWidget sbw) {
+  if (sbw->scrollbar.scrollIncrement)
+    return sbw->scrollbar.scrollIncrement;
+  else
+    return MAX(5, sbw->scrollbar.length/20);
 }
 
 #ifdef XAW_ARROW_SCROLLBARS
@@ -555,7 +568,6 @@ Initialize(Widget request, Widget new, ArgList args, Cardinal *num_args)
     SetDimensions (sbw);
 #ifdef XAW_ARROW_SCROLLBARS
     sbw->scrollbar.scroll_mode = 0;
-    sbw->scrollbar.scroll_steps = 0;
     sbw->scrollbar.timer_id = (XtIntervalId)0;
 #else
     sbw->scrollbar.direction = 0;
@@ -785,14 +797,12 @@ HandleThumb(Widget w, XEvent *event, String *params, Cardinal *num_params)
 static void
 RepeatNotify(XtPointer client_data, XtIntervalId *idp)
 {
-#define A_FEW_PIXELS 5
     ScrollbarWidget sbw = (ScrollbarWidget) client_data;
-    intptr_t call_data;
     if (sbw->scrollbar.scroll_mode != 1 && sbw->scrollbar.scroll_mode != 3) {
 	sbw->scrollbar.timer_id = (XtIntervalId) 0;
 	return;
     }
-    call_data = MAX (A_FEW_PIXELS, sbw->scrollbar.length / 20);
+    intptr_t call_data = effectiveIncrement(sbw);
     if (sbw->scrollbar.scroll_mode == 1)
 	call_data = -call_data;
     sbw->scrollbar.timer_id =
@@ -801,7 +811,7 @@ RepeatNotify(XtPointer client_data, XtIntervalId *idp)
 		    RepeatNotify,
 		    client_data);
     // XtCallCallbacks may result in Text destroying the Scrollbar
-    XtCallCallbacks((Widget)sbw, XtNscrollProc, (XtPointer) call_data);
+    XtCallCallbacks((Widget)sbw, XtNscrollProc, (XtPointer)call_data);
 }
 
 #else /* XAW_ARROW_SCROLLBARS */
@@ -870,7 +880,6 @@ FloatInRange(float num, float small, float big)
     return (num < small) ? small : ((num > big) ? big : num);
 }
 
-
 #ifdef XAW_ARROW_SCROLLBARS
 static void
 NotifyScroll (Widget w, XEvent *event, String *params, Cardinal *num_params)
@@ -888,7 +897,7 @@ NotifyScroll (Widget w, XEvent *event, String *params, Cardinal *num_params)
 
     if (PICKLENGTH (sbw,x,y) < sbw->scrollbar.thickness) {
 	/* handle first arrow zone */
-	call_data = -MAX (A_FEW_PIXELS, sbw->scrollbar.length / 20);
+        call_data = -(intptr_t)effectiveIncrement(sbw);
 	sbw->scrollbar.scroll_mode = 1;
 	/* establish autoscroll */
 	sbw->scrollbar.timer_id =
@@ -897,7 +906,7 @@ NotifyScroll (Widget w, XEvent *event, String *params, Cardinal *num_params)
 	XtCallCallbacks (w, XtNscrollProc, (XtPointer)(call_data));
     } else if (PICKLENGTH (sbw,x,y) > sbw->scrollbar.length - sbw->scrollbar.thickness) {
 	/* handle last arrow zone */
-	call_data = MAX (A_FEW_PIXELS, sbw->scrollbar.length / 20);
+	call_data = effectiveIncrement(sbw);
 	sbw->scrollbar.scroll_mode = 3;
 	/* establish autoscroll */
 	sbw->scrollbar.timer_id =
@@ -906,7 +915,7 @@ NotifyScroll (Widget w, XEvent *event, String *params, Cardinal *num_params)
 	XtCallCallbacks (w, XtNscrollProc, (XtPointer)(call_data));
     } else if (PICKLENGTH (sbw, x, y) < sbw->scrollbar.topLoc) {
 	/* handle zone "above" the thumb */
-	call_data = - sbw->scrollbar.length;
+	call_data = -(intptr_t)sbw->scrollbar.length;
 	XtCallCallbacks (w, XtNscrollProc, (XtPointer)(call_data));
     } else if (PICKLENGTH (sbw, x, y) > sbw->scrollbar.topLoc + sbw->scrollbar.shownLength) {
 	/* handle zone "below" the thumb */
@@ -917,35 +926,6 @@ NotifyScroll (Widget w, XEvent *event, String *params, Cardinal *num_params)
 	/* handle the thumb in the motion notify action */
 	}
     return;
-}
-
-void
-XawHandleMouseWheel (Widget w, XEvent *event, String *params, Cardinal *num_params)
-{
-    ScrollbarWidget sbw = (ScrollbarWidget) w;
-    intptr_t call_data;
-
-    if (!sbw->scrollbar.scroll_steps)
-	return;
-
-    if (sbw->scrollbar.orientation != XtorientVertical)
-	return;
-
-    if (event->xbutton.button != 4 && event->xbutton.button != 5)
-        return;
-
-    if (sbw->scrollbar.scroll_mode == 2 /* if scroll continuous */
-	|| LookAhead (w, event))
-	return;
-
-    if (sbw->scrollbar.shown >= 1.0)
-	return;
-
-    call_data = sbw->scrollbar.length / sbw->scrollbar.scroll_steps;
-    if (call_data < 5) call_data = 5;
-    if (event->xbutton.button == 4)
-	call_data = -call_data;
-    XtCallCallbacks (w, XtNscrollProc, (XtPointer)(call_data));
 }
 #else /* XAW_ARROW_SCROLLBARS */
 static void
@@ -994,6 +974,28 @@ NotifyScroll (Widget w, XEvent *event, String *params, Cardinal *num_params)
     }
 }
 #endif /* XAW_ARROW_SCROLLBARS */
+
+// J.-P.'s original code (a) applied only when XAW_ARROW_SCROLLBARS and (b)
+// ignored the scroll wheel on horizontal scrollbars.
+void XawScrollbarMouseWheel (Widget w, XEvent *event, String *params,
+Cardinal *num_params) {
+  ScrollbarWidget sbw = (ScrollbarWidget)w;
+
+  if (!sbw->scrollbar.mouseWheel ||
+      (event->xbutton.button != 4 && event->xbutton.button != 5) ||
+      sbw->scrollbar.shown >= 1.0 ||
+#ifdef XAW_ARROW_SCROLLBARS
+      sbw->scrollbar.scroll_mode == 2 || /* if scroll continuous */
+#endif
+      LookAhead(w, event))
+    return;
+
+  intptr_t scrollAmt = (intptr_t)sbw->scrollbar.mouseWheel *
+                       (intptr_t)effectiveIncrement(sbw);
+  if (event->xbutton.button == 4)
+    scrollAmt = -scrollAmt;
+  XtCallCallbacks(w, XtNscrollProc, (XtPointer)scrollAmt);
+}
 
 static void
 EndScroll(Widget w, XEvent *event, String *params, Cardinal *num_params)

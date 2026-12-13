@@ -61,8 +61,8 @@ SOFTWARE.
 
  Resources added by the Text widget:
 
- Name		     Class	     RepType		Default Value
- ----		     -----	     -------		-------------
+ Name		    Class	     RepType		Default Value
+ ----		    -----	     -------		-------------
  autoFill	    AutoFill	     Boolean		False
  bottomMargin	    Margin	     Position		2
  displayCaret       Output           Boolean            True
@@ -70,6 +70,7 @@ SOFTWARE.
  editSelect         EditSelect       unsigned char      3
  insertPosition	    TextPosition     XawTextPosition	0
  leftMargin	    Margin	     Position		2
+ mouseWheel         MouseWheel       int                0
  resize		    Resize	     XawTextResizeMode	XawTextResizeNever
  rightMargin	    Margin	     Position		4
  scrollHorizontal   Scroll	     XawTextScrollMode	XawtextScrollNever

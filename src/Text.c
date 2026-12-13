@@ -56,6 +56,7 @@ X11 license (as per the historical licenses that the package inherits)
 
 #include <assert.h>
 #include <ctype.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -218,7 +219,9 @@ static XtResource resources[] = {
   {XtNuseRight, XtCBoolean, XtRBoolean, sizeof(Boolean),
      offset(text.useright), XtRImmediate, (XtPointer)False},
   {XtNeditSelect, XtCEditSelect, XtRUnsignedChar, sizeof(unsigned char),
-     offset(text.editSelect), XtRImmediate, (XtPointer)3}
+     offset(text.editSelect), XtRImmediate, (XtPointer)3},
+  {XtNmouseWheel, XtCMouseWheel, XtRInt, sizeof(int),
+     offset(text.mouseWheel), XtRImmediate, (XtPointer)0}
 };
 #undef offset
 
@@ -474,12 +477,17 @@ static void CreateVScrollBar (TextWidget ctx) {
 
   if (ctx->text.vbar != NULL) return;
 
+  assert(ctx->text.sink);
+  Arg args[3] = {
+    {XtNorientation, XtorientVertical},
+    {XtNmouseWheel, ctx->text.mouseWheel},
+    {XtNscrollIncrement, XawTextSinkMaxHeight(ctx->text.sink, 1)}
+  };
   ctx->text.vbar = vbar =
-    XtCreateWidget("vScrollbar", scrollbarWidgetClass, (Widget)ctx,
-		(ArgList) NULL, ZERO);
+    XtCreateWidget("vScrollbar", scrollbarWidgetClass, (Widget)ctx, args, 3);
 
-  XtAddCallback( vbar, XtNscrollProc, VScroll, (XtPointer)ctx );
-  XtAddCallback( vbar, XtNjumpProc, VJump, (XtPointer)ctx );
+  XtAddCallback(vbar, XtNscrollProc, VScroll, (XtPointer)ctx);
+  XtAddCallback(vbar, XtNjumpProc, VJump, (XtPointer)ctx);
   if (ctx->text.hbar == NULL)
       XtAddCallback((Widget) ctx, XtNunrealizeCallback, UnrealizeScrollbars,
 		    (XtPointer) NULL);
@@ -555,15 +563,17 @@ static void DestroyVScrollBar (TextWidget ctx) {
   PositionHScrollBar(ctx); // Does not modify height or margins
 }
 
-static void CreateHScrollBar(TextWidget ctx) {
-  Arg args[1];
+static void CreateHScrollBar (TextWidget ctx) {
   Widget hbar;
 
   if (ctx->text.hbar != NULL) return;
 
-  XtSetArg(args[0], XtNorientation, XtorientHorizontal);
+  Arg args[2] = {
+    {XtNorientation, XtorientHorizontal},
+    {XtNmouseWheel, ctx->text.mouseWheel}
+  };
   ctx->text.hbar = hbar =
-    XtCreateWidget("hScrollbar", scrollbarWidgetClass, (Widget)ctx, args, ONE);
+    XtCreateWidget("hScrollbar", scrollbarWidgetClass, (Widget)ctx, args, TWO);
 
   XtAddCallback( hbar, XtNscrollProc, HScroll, (XtPointer)ctx );
   XtAddCallback( hbar, XtNjumpProc, HJump, (XtPointer)ctx );
@@ -1208,7 +1218,7 @@ void _XawTextSetScrollBars(TextWidget ctx) {
   by lines in the line table (as wrapped).  For n < 0 it moves by
   LF-delimited lines.
 */
-void _XawTextVScroll(TextWidget ctx, int n) {
+void _XawTextVScroll (TextWidget ctx, int n) {
   XawTextPosition top;
   XawTextLineTable *lt = &(ctx->text.lt);
 
@@ -1313,15 +1323,26 @@ void _XawTextVScroll(TextWidget ctx, int n) {
   _XawImSetValues((Widget)ctx, list, 1);
 }
 
+// This is hooked to scrollProc of hbar and also called by HJump.
 static void HScroll (Widget w, XtPointer closure, XtPointer callData) {
   TextWidget ctx = (TextWidget)closure;
-  Widget tw = (Widget)ctx;
-  const Position pixels = (intptr_t)callData;
+  w = (Widget)ctx; // Prevent accidental use of the wrong widget pointer
+  const Dimension textWidth = GetWidestLine(ctx);
+  Position pixels = (intptr_t)callData;
   XRectangle rect;
 
-  if (pixels == 0) return;
+  // FIXME handle scroll by more than viewport width
+
+  if (pixels == 0 ||
+      pixels < 0 && ctx->text.hscroll_offset == 0 ||
+      pixels > 0 && ctx->text.hscroll_offset >= textWidth)
+    return;
 
   _XawTextPrepareToUpdate(ctx);
+  if (pixels < -(Position)ctx->text.hscroll_offset)
+    pixels = -(Position)ctx->text.hscroll_offset;
+  else if (pixels > textWidth - ctx->text.hscroll_offset)
+    pixels = textWidth - ctx->text.hscroll_offset;
   ctx->text.hscroll_offset += pixels;
 
   // If there's a background pixmap, XCopyArea will cause carnage.
@@ -1333,7 +1354,7 @@ static void HScroll (Widget w, XtPointer closure, XtPointer callData) {
       rect.x = ctx->core.width - ctx->text.margins.right - pixels;
       rect.width = pixels;
       // Move old stuff left
-      XCopyArea(XtDisplay(tw), XtWindow(tw), XtWindow(tw), ctx->text.gc,
+      XCopyArea(XtDisplay(w), XtWindow(w), XtWindow(w), ctx->text.gc,
 	ctx->text.margins.left + pixels, ctx->text.margins.top, // src x and y
 	ctx->core.width - HMargins(ctx) - pixels,               // width
 	ctx->core.height - VMargins(ctx),                       // height
@@ -1346,7 +1367,7 @@ static void HScroll (Widget w, XtPointer closure, XtPointer callData) {
       rect.x = ctx->text.margins.left;
       rect.width = -pixels;
       // Move old stuff right
-      XCopyArea(XtDisplay(tw), XtWindow(tw), XtWindow(tw), ctx->text.gc,
+      XCopyArea(XtDisplay(w), XtWindow(w), XtWindow(w), ctx->text.gc,
 	ctx->text.margins.left, ctx->text.margins.top,           // src x and y
 	ctx->core.width - HMargins(ctx) + pixels,                // width
 	ctx->core.height - VMargins(ctx),                        // height
@@ -1359,7 +1380,7 @@ static void HScroll (Widget w, XtPointer closure, XtPointer callData) {
     UpdateTextInRectangle(ctx, &rect);
     _XawTextSetScrollBars(ctx);
   } else
-    DisplayTextWindow((Widget)ctx);
+    DisplayTextWindow(w);
 
   _XawTextExecuteUpdate(ctx);
 }
@@ -1441,25 +1462,27 @@ Position right) {
  * The routine will scroll the displayed text by lines.  If the calldata is
  * positive, move up; otherwise, move down.
  */
-
-static_assert(Got_XAW_defines);
-static void
-VScroll(Widget w, XtPointer closure, XtPointer callData)
-{
+/*
+  The ScrollProc interface specifies pixels not lines.  We have "fixed" this
+  by setting the scrollIncrement on the scrollbar to agree with the font
+  height.  Although we know what the result should be based on our own
+  mouseWheel resource, we have to deal with the possibility that an
+  application will directly invoke the ScrollProc callback with an arbitrary
+  number of pixels.
+*/
+static void VScroll (Widget w, XtPointer closure, XtPointer callData) {
   TextWidget ctx = (TextWidget)closure;
-  int height, nlines, lines = (intptr_t)callData;
-
-  height = ctx->core.height - VMargins(ctx);
-  if (height < 1)
-    height = 1;
-  nlines = (int) (lines * (int) ctx->text.lt.lines) / height;
-#ifdef XAW_ARROW_SCROLLBARS
-  if (nlines == 0 && lines != 0)
-    nlines = lines > 0 ? 1 : -1;
-#endif
-  _XawTextPrepareToUpdate(ctx);
-  _XawTextVScroll(ctx, nlines);
-  _XawTextExecuteUpdate(ctx);
+  const intptr_t scrollPixels = (intptr_t)callData;
+  if (scrollPixels) {
+    assert(ctx->text.sink);
+    const float fontHeight = XawTextSinkMaxHeight(ctx->text.sink, 1);
+    int lines = (int)roundf(scrollPixels/fontHeight);
+    if (lines == 0)
+      lines = (scrollPixels < 0 ? -1 : 1);
+    _XawTextPrepareToUpdate(ctx);
+    _XawTextVScroll(ctx, lines);
+    _XawTextExecuteUpdate(ctx);
+  }
 }
 
 /*
@@ -2996,6 +3019,7 @@ ArgList args, Cardinal *num_args) {
   if (oldtw->text.source != newtw->text.source)
     XawTextSetSource((Widget)newtw, newtw->text.source, newtw->text.lt.top);
 
+  // Propagate changes to source and sink
   newtw->text.redisplay_needed = False;
   XtSetValues((Widget)newtw->text.source, args, *num_args);
   XtSetValues((Widget)newtw->text.sink, args, *num_args);
@@ -3007,6 +3031,19 @@ ArgList args, Cardinal *num_args) {
       oldtw->text.sink != newtw->text.sink ||
       newtw->text.redisplay_needed)
     redisplay = True;
+
+  // Propagate changes to scrollbars
+  if (oldtw->text.mouseWheel != newtw->text.mouseWheel) {
+    if (newtw->text.vbar)
+      XtVaSetValues((Widget)newtw->text.vbar, XtNmouseWheel,
+	newtw->text.mouseWheel, NULL);
+    if (newtw->text.hbar)
+      XtVaSetValues((Widget)newtw->text.hbar, XtNmouseWheel,
+	newtw->text.mouseWheel, NULL);
+  }
+  if (newtw->text.vbar && redisplay)
+    XtVaSetValues((Widget)newtw->text.vbar, XtNscrollIncrement,
+      XawTextSinkMaxHeight(newtw->text.sink, 1), NULL);
 
   if (oldtw->text.insertPos != newtw->text.insertPos) {
     newtw->text.showposition = True;

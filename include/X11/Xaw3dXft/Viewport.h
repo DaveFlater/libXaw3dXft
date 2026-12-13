@@ -65,6 +65,7 @@ SOFTWARE.
  forceBars	     Boolean		Boolean		False
  height		     Height		Dimension	0
  mappedWhenManaged   MappedWhenManaged	Boolean		True
+ mouseWheel          MouseWheel         int             0
  reportCallback	     ReportCallback	Pointer		NULL
  sensitive	     Sensitive		Boolean		True
  useBottom	     Boolean		Boolean		False

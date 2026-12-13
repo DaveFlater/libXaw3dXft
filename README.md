@@ -676,13 +676,30 @@ See [Text](#TextWidget).
 The flash feature of the Repeater widget is disabled.  It does not work in
 Xaw and it has no reasonable implementation that works on a modern X server.
 
-### Scrollbar
+### <a name="ScrollbarWidget"></a>Scrollbar
 
-Added resource:
+Added resources:
 
 Name    | Class   | RepType | Default value
 :---    | :---    | :---    | :---
+mouseWheel | MouseWheel | int | 0
 pickTop | PickTop | Boolean | False
+scrollIncrement | ScrollIncrement | Dimension | 0
+
+The scrollbar arrows and mouse wheel operate in units of "increments."
+Clicking on the scrollbar arrows scrolls by one increment; the mouse wheel
+scrolls by the number of increments specified by the mouseWheel resource.
+Mouse wheel scrolling is off by default to avoid conflict with Xaw apps that
+bring their own mouse wheel handlers.
+
+The default increment is max(5 px, scrollbar length / 20).  If the
+scrollIncrement resource is set to a nonzero value, the increment will
+instead be that number of pixels.
+
+The Text and Viewport widgets forward the values of their own mouseWheel
+resources to the scrollbars that they own.  Text furthermore overrides
+scrollIncrement on its vertical scrollbar so that it agrees with the font
+height.
 
 The pickTop resource tweaks the interaction in which you grab the thumb of a
 scrollbar.  When true, the thumb warps to the position where its top aligns
@@ -693,6 +710,13 @@ to move.
 The Scrollbar widget does not adjust its size to accommodate 3D shadows.  The
 shadows "grow inward" and crowd the scrollbar's contents.  To make room for
 wider shadows, increase the thickness resource (default 14 pixels).
+
+The following convenience functions are declared in Scrollbar.h:
+
+Function               | Description
+--- | ---
+XawScrollbarSetThumb   | Warp the scrollbar to the given location
+XawScrollbarMouseWheel | Forward a mouse wheel event to the scrollbar
 
 ### Simple
 
@@ -899,6 +923,7 @@ editSelect | EditSelect | unsigned char | 3
 encoding           | Encoding           | XtEnum | XawTextEncoding8bit (XawTextEncodingMb if international)
 highlight          | Background         | Pixel         | XtDefaultBackground
 highlightStyle     | TextHighlightStyle | XtEnum | TextHighlightReverse
+mouseWheel         | MouseWheel         | int | 0
 useRight | Boolean | Boolean | False
 xftFont            | XftFont            | String        | NULL
 
@@ -933,6 +958,11 @@ Reverse and background highlighting are applied via an exclusive-or function
 of Pixel values.  Their effect on a background pixmap is colormap-dependent
 but generally sufficient to show contrast with the unhighlighted state.
 
+The mouseWheel resource specifies the number of lines of text to scroll by
+vertically and the number of [scrollbar increments](#ScrollbarWidget) to
+scroll by horizontally for each mouse wheel event.  It is off by default to
+avoid conflict with Xaw apps that bring their own mouse wheel handlers.
+
 By default, the vertical scrollbar will be placed on the left side.  If the
 useRight resource is True, the vertical scrollbar will instead be placed on
 the right side.
@@ -940,6 +970,14 @@ the right side.
 The length resource (unchanged from Xaw) is misleading.  Its only function is
 to provide the size of the buffer when useStringInPlace is True so that the
 string can grow from its initial length.
+
+The following new convenience functions are declared in Text.h (adding to the
+many that are provided by Xaw):
+
+Function               | Description
+--- | ---
+XawTextGetVbar | Get the vertical scrollbar
+XawTextGetHbar | Get the horizontal scrollbar
 
 Other quirks and differences to be aware of:
 
@@ -1097,18 +1135,24 @@ header file XawImP.h.  In Xaw3dXft, they are defined in StringDefs.h.
 
 ### Viewport
 
-Viewport has the following extra resources:
+Added resources:
 
 Name      | Class    | RepType  | Default value
 :---      | :---     | :---     | :---
+mouseWheel | MouseWheel | int | 0
 sbShiftX1 | Position | Position | 0
 sbShiftX2 | Position | Position | 0
 sbShiftY1 | Position | Position | 0
 sbShiftY2 | Position | Position | 0
 
-These are fudge factors for the positions and dimensions of the scrollbars.
-They appeared in Xaw3dXft 1.3.1 without documentation and were probably used
-for debugging.
+The mouseWheel resource specifies the number of [scrollbar
+increments](#ScrollbarWidget) to scroll by for each mouse wheel event.  It is
+off by default to avoid conflict with Xaw apps that bring their own mouse
+wheel handlers.
+
+The sbShift* resources are fudge factors for the positions and dimensions of
+the scrollbars.  They appeared in Xaw3dXft 1.3.1 without documentation and
+were probably used for debugging.
 
 ## <a name="difficulties"></a>Notes on known difficulties
 
@@ -1201,15 +1245,15 @@ afterward.  Access to sub-widgets can occur in one of four ways:
 
 AsciiText, which is *not* a subclass of Composite, creates a TextSrc, a
 TextSink, and 0 to 2 Scrollbars that are named "textSource", "textSink",
-"hScrollbar", and "vScrollbar" respectively.  It forwards resources to the
-TextSrc and TextSink only.  The sub-widgets can be retrieved using the
-functions XawTextGetSource, XawTextGetSink, XawTextGetVbar, and
-XawTextGetHbar.
+"hScrollbar", and "vScrollbar" respectively.  It forwards all resources to
+the TextSrc and TextSink, but only mouseWheel to the scrollbars.  The
+sub-widgets can be retrieved using the functions XawTextGetSource,
+XawTextGetSink, XawTextGetVbar, and XawTextGetHbar.
 
 Viewport (Composite) creates a ThreeD, 0 to 2 Scrollbars, and a generic
 widget that are named "threeD", "horizontal", "vertical", and "clip"
-respectively.  No resources are forwarded to the sub-widgets, but they can be
-retrieved by name using XtNameToWidget.
+respectively.  The only resource forwarded is mouseWheel (to the scrollbars).
+The sub-widgets can be retrieved by name using XtNameToWidget.
 
 SimpleMenu (Composite) creates a ThreeD named "threeD" and optionally an
 smeBSB object named "menuLabel".  No resources are forwarded to the ThreeD.
@@ -1340,12 +1384,10 @@ set_insensitive_twist   | Xaw3dXftSetInsensitiveTwist  | deleted (all insensitiv
 get_font                | Xaw3dXftGetFont              | Xaw3dXftGetFont in CommonP.h
 text_width              | Xaw3dXftTextWidth            | Xaw3dXftSizeAnyString in AnyStringP.h
 draw_string             | Xaw3dXftDrawString           | Xaw3dXftDrawAnyString in AnyStringP.h
-#ifdef XAW_ARROW_SCROLLBARS | |
-get_scrollbar           | Xaw3dXftGetScrollbar         | TBD Return vertical scrollbar of AsciiText/Text widget
-handle_mousewheel       | Xaw3dXftHandleMouseWheel     | TBD Scrollbar handler for mouse wheel events
-set_mousewheel_handler  | Xaw3dXftSetMouseWheelHandler | TBD Add Xaw3dXftHandleMouseWheel as event handler
-set_mousewheel_steps    | Xaw3dXftSetMouseWheelSteps   | TBD scroll_steps = value
-#endif | |
+get_scrollbar           | Xaw3dXftGetScrollbar         | XawTextGetVbar and XawTextGetHbar in Text.h; for Viewport, XtNameToWidget with names "vertical" and "horizontal"
+handle_mousewheel       | Xaw3dXftHandleMouseWheel     | mouseWheel resource
+set_mousewheel_handler  | Xaw3dXftSetMouseWheelHandler | mouseWheel resource
+set_mousewheel_steps    | Xaw3dXftSetMouseWheelSteps   | mouseWheel resource
 
 The signature of Xaw3dXftGetFont changed:  replace display with object.  The
 AnyString functions are significantly different than the functions they

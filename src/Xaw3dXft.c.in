@@ -37,14 +37,10 @@ SOFTWARE.
 
 ******************************************************************/
 
-#include <stdlib.h>
-
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
 #include <X11/Xaw3dXft/Xaw3dXftP.h>
-#include <X11/Xaw3dXft/AsciiTextP.h>
-#include <X11/Xaw3dXft/ScrollbarP.h>
 
 // Make sure we got the right header file.
 static_assert(LIBXAW3DXFT_VERSION_MAJOR == @LIBXAW3DXFT_VERSION_MAJOR@);
@@ -67,67 +63,3 @@ const char libXaw3dXft_version[] = @LIBXAW3DXFT_VERSION_STR@;
 // For strings | grep -F 'libXaw3dXft version'
 const char libXaw3dXft_version_long[] =
   "libXaw3dXft version " @LIBXAW3DXFT_VERSION_STR@;
-
-static_assert(Got_XAW_defines);
-#ifdef XAW_ARROW_SCROLLBARS
-Widget
-Xaw3dXftGetScrollbar(Widget w, XtPointer ptr)
-{
-    Widget sb = None;
-    char *str = (char *)ptr;
-    int n;
-
-    if (!w) return None;
-
-    /* Vertical scrollbar of AsciiText/Text widget */
-    if (str[0] == 'T')
-        sb = (((AsciiWidget)w)->text.vbar);
-    else
-    /* Some Parent has vertical scrollbar */
-    if (str[0] == 'P') {
-        n = str[1] - '0';
-        while (n>0 && w) {
-	    --n;
-	    w = XtParent(w);
-	}
-        if (n || !w) return None;
-        sb = XtNameToWidget(w, "vertical");
-    }
-    return sb;
-}
-
-void
-Xaw3dXftHandleMouseWheel (Widget w, XtPointer ptr, XEvent *event, Boolean * flg)
-{
-    ScrollbarWidget sbw = (ScrollbarWidget) Xaw3dXftGetScrollbar(w, ptr);
-    char *str;
-    int n = 0;
-    if (!sbw) return;
-    if (!(sbw->scrollbar.scroll_steps)) {
-	str = strchr((char *)ptr, ':');
-	if (str)
-	    n = atoi(str+1);
-	if (n >= 32767) n = 32767;
-	if (n <= 0) n = 3;
-        sbw->scrollbar.scroll_steps = n;
-    }
-    XawHandleMouseWheel((Widget)sbw, event, NULL, NULL);
-}
-
-void
-Xaw3dXftSetMouseWheelHandler(Widget w, XtPointer ptr)
-{
-    XtAddEventHandler(w, ButtonPressMask, False,
-	(XtEventHandler) Xaw3dXftHandleMouseWheel, ptr);
-}
-
-void
-Xaw3dXftSetMouseWheelSteps(Widget w, XtPointer ptr, int n)
-{
-    ScrollbarWidget sbw = (ScrollbarWidget) Xaw3dXftGetScrollbar(w, ptr);
-    if (!sbw) return;
-    if (n>0 && n<32768)
-	sbw->scrollbar.scroll_steps = n;
-}
-
-#endif

@@ -48,16 +48,4 @@ SOFTWARE.
 #include <X11/Xaw3dXft/Xaw3d.h>
 #include <X11/Xaw3dXft/Xaw3dXft.h>
 
-_XFUNCPROTOBEGIN
-
-static_assert(Got_XAW_defines);
-#ifdef XAW_ARROW_SCROLLBARS
-extern Widget Xaw3dXftGetScrollbar(Widget w, XtPointer ptr);
-extern void Xaw3dXftHandleMouseWheel (Widget w, XtPointer ptr, XEvent *event, Boolean * flg);
-extern void Xaw3dXftSetMouseWheelHandler(Widget w, XtPointer ptr);
-extern void Xaw3dXftSetMouseWheelSteps (Widget w, XtPointer ptr, int n);
-#endif
-
-_XFUNCPROTOEND
-
 #endif

@@ -84,6 +84,7 @@ SOFTWARE.
  length		     Length		Dimension	1
  mappedWhenManaged   MappedWhenManaged	Boolean		True
  minimumThumb	     MinimumThumb	Dimension	7
+ mouseWheel          MouseWheel         int             0
  orientation	     Orientation	XtOrientation	XtorientVertical
  pickTop 	     PickTop 	        Boolean 	False
  pointerColor	     Foreground		Pixel		XtDefaultForeground
@@ -96,6 +97,7 @@ SOFTWARE.
  scrollRCursor	     Cursor		Cursor		XC_sb_right_arrow
  scrollUCursor	     Cursor		Cursor		XC_sb_up_arrow
  scrollVCursor	     Cursor		Cursor		XC_sb_v_double_arrow
+ scrollIncrement     ScrollIncrement    Dimension       0
  sensitive	     Sensitive		Boolean		True
  shown		     Shown		Float		0.0
  thickness	     Thickness		Dimension	14
@@ -123,6 +125,43 @@ typedef struct _ScrollbarClassRec *ScrollbarWidgetClass;
 
 extern WidgetClass scrollbarWidgetClass;
 
+/*
+  About the increment:
+
+  The scrollbar arrows and mouse wheel operate in units of "increments."
+  Clicking on the scrollbar arrows scrolls by one increment; the mouse wheel
+  scrolls by the number of increments specified by the mouseWheel resource.
+  Mouse wheel scrolling is off by default to avoid conflict with Xaw apps
+  that bring their own mouse wheel handlers.
+
+  The default increment is max(5 px, scrollbar length / 20).  If the
+  scrollIncrement resource is set to a nonzero value, the increment will
+  instead be that number of pixels.
+
+  The Text and Viewport widgets forward the values of their own mouseWheel
+  resources to the scrollbars that they own.  Text furthermore overrides
+  scrollIncrement on its vertical scrollbar so that it agrees with the font
+  height.
+*/
+
+/*
+  The documentation for the ScrollProc interface goeth thusly:
+
+    The position argument is a signed quantity and should be cast to an int
+    when used.  Using the default button bindings, button 1 returns a
+    positive value, and button 3 returns a negative value.  In both cases,
+    the magnitude of the value is the distance of the pointer in pixels from
+    the top (or left) of the Scrollbar.  The value will never be greater than
+    the length of the Scrollbar.
+
+  "Distance of the pointer in pixels" from the start is wrong as is the
+  naming of the position parameter.  What we are actually getting is a length
+  where negative means up/left and positive means down/right.  The magnitude
+  ranges from 0 to the length in pixels of the scrollbar, but it is an
+  absolute length.  It's not calibrated to the content of the parent widget,
+  and it doesn't account for shadows, margins, or arrows.
+*/
+
 _XFUNCPROTOBEGIN
 
 extern void XawScrollbarSetThumb(
@@ -131,15 +170,9 @@ extern void XawScrollbarSetThumb(
     float		/* shown */
 );
 
-static_assert(Got_XAW_defines);
-#ifdef XAW_ARROW_SCROLLBARS
-extern void XawHandleMouseWheel(
-    Widget		/* scrollbar */,
-    XEvent *		/* event */,
-    String *		/* params */,
-    Cardinal *		/* num_params */
-);
-#endif
+// Forward a mouse wheel event to the scrollbar
+extern void XawScrollbarMouseWheel (Widget w, XEvent *event, String *params,
+  Cardinal *num_params);
 
 _XFUNCPROTOEND
 

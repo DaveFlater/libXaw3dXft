@@ -190,6 +190,8 @@ typedef struct _TextPart {
     XawTextMargin       res_margins;         /* Original resource margins */
     XtCallbackList	unrealize_callbacks; /* used for scrollbars */
     unsigned char       editSelect;          // Selection editing behavior
+    int                 mouseWheel;          // Number of lines/increments to
+                                             // scroll
 
     /* private state */
     XawTextMargin       margins;    /* Includes shadow and scrollbar widths */

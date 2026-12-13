@@ -86,6 +86,8 @@ static XtResource resources[] = {
 	 offset(sbShiftY2), XtRImmediate, (XtPointer)0},
     {XtNreportCallback, XtCReportCallback, XtRCallback, sizeof(XtPointer),
 	 offset(report_callbacks), XtRImmediate, (XtPointer) NULL},
+    {XtNmouseWheel, XtCMouseWheel, XtRInt, sizeof(int),
+         offset(mouseWheel), XtRImmediate, (XtPointer)0}
 };
 #undef offset
 
@@ -98,6 +100,14 @@ static Boolean SetValues(Widget, Widget, Widget, ArgList, Cardinal *);
 static Boolean Layout(FormWidget, Dimension, Dimension, Boolean);
 static XtGeometryResult GeometryManager(Widget, XtWidgetGeometry *, XtWidgetGeometry *);
 static XtGeometryResult PreferredGeometry(Widget, XtWidgetGeometry *, XtWidgetGeometry *);
+static void HandleMouseWheel(Widget, XEvent *, String *, Cardinal *);
+
+static char defaultTranslations[] =
+  "<Btn4Down>: HandleMouseWheel()\n\
+   <Btn5Down>: HandleMouseWheel()";
+static XtActionsRec actions[] = {
+  {"HandleMouseWheel", HandleMouseWheel}
+};
 
 #define superclass	(&formClassRec)
 ViewportClassRec viewportClassRec = {
@@ -111,8 +121,8 @@ ViewportClassRec viewportClassRec = {
     /* initialize	  */	Initialize,
     /* initialize_hook    */    NULL,
     /* realize		  */	Realize,
-    /* actions		  */	NULL,
-    /* num_actions	  */	0,
+    /* actions		  */	actions,
+    /* num_actions	  */	XtNumber(actions),
     /* resources	  */	resources,
     /* num_resources	  */	XtNumber(resources),
     /* xrm_class	  */	NULLQUARK,
@@ -130,7 +140,7 @@ ViewportClassRec viewportClassRec = {
     /* accept_focus	  */	NULL,
     /* version            */    XtVersion,
     /* callback_private	  */	NULL,
-    /* tm_table    	  */	NULL,
+    /* tm_table    	  */	defaultTranslations,
     /* query_geometry     */    PreferredGeometry,
     /* display_accelerator*/	XtInheritDisplayAccelerator,
     /* extension          */	NULL
@@ -162,13 +172,11 @@ ViewportClassRec viewportClassRec = {
 
 WidgetClass viewportWidgetClass = (WidgetClass)&viewportClassRec;
 
-static Widget
-CreateScrollbar(ViewportWidget w, Boolean horizontal)
-{
+static Widget CreateScrollbar (ViewportWidget w, Boolean horizontal) {
     Widget clip = w->viewport.clip;
     ViewportConstraints constraints =
 	(ViewportConstraints)clip->core.constraints;
-    static Arg barArgs[] = {
+    Arg barArgs[] = {
 	{XtNorientation,       (XtArgVal) 0},
 	{XtNlength,            (XtArgVal) 0},
 	{XtNleft,              (XtArgVal) 0},
@@ -176,11 +184,12 @@ CreateScrollbar(ViewportWidget w, Boolean horizontal)
 	{XtNtop,               (XtArgVal) 0},
 	{XtNbottom,            (XtArgVal) 0},
 	{XtNmappedWhenManaged, (XtArgVal) False},
+	{XtNmouseWheel,        (XtArgVal) w->viewport.mouseWheel}
     };
     Widget bar;
 
     XtSetArg(barArgs[0], XtNorientation,
-	      horizontal ? XtorientHorizontal : XtorientVertical );
+	     horizontal ? XtorientHorizontal : XtorientVertical);
     XtSetArg(barArgs[1], XtNlength,
 	     horizontal ? clip->core.width : clip->core.height);
     XtSetArg(barArgs[2], XtNleft,
@@ -345,22 +354,29 @@ Realize(Widget widget, XtValueMask *value_mask, XSetWindowAttributes *attributes
     }
 }
 
-static Boolean
-SetValues(Widget current, Widget request, Widget new, ArgList args, Cardinal *num_args)
-{
-    ViewportWidget w = (ViewportWidget)new;
-    ViewportWidget cw = (ViewportWidget)current;
+static Boolean SetValues (Widget current, Widget request, Widget new,
+ArgList args, Cardinal *num_args) {
+  ViewportWidget w = (ViewportWidget)new;
+  ViewportWidget cw = (ViewportWidget)current;
 
-    if ( (w->viewport.forcebars != cw->viewport.forcebars) ||
-	 (w->viewport.allowvert != cw->viewport.allowvert) ||
-	 (w->viewport.allowhoriz != cw->viewport.allowhoriz) ||
-	 (w->viewport.useright != cw->viewport.useright) ||
-	 (w->viewport.usebottom != cw->viewport.usebottom) )
-    {
-	(*w->core.widget_class->core_class.resize)(new); /* Recompute layout.*/
-    }
+  if (w->viewport.forcebars != cw->viewport.forcebars   ||
+      w->viewport.allowvert != cw->viewport.allowvert   ||
+      w->viewport.allowhoriz != cw->viewport.allowhoriz ||
+      w->viewport.useright != cw->viewport.useright     ||
+      w->viewport.usebottom != cw->viewport.usebottom)
+      (*w->core.widget_class->core_class.resize)(new); /* Recompute layout.*/
 
-    return False;
+  // Propagate changes to scrollbars
+  if (cw->viewport.mouseWheel != w->viewport.mouseWheel) {
+    if (w->viewport.vert_bar)
+      XtVaSetValues((Widget)w->viewport.vert_bar, XtNmouseWheel,
+	w->viewport.mouseWheel, NULL);
+    if (w->viewport.horiz_bar)
+      XtVaSetValues((Widget)w->viewport.horiz_bar, XtNmouseWheel,
+	w->viewport.mouseWheel, NULL);
+  }
+
+  return False;
 }
 
 
@@ -1155,4 +1171,14 @@ XawViewportSetCoordinates (Widget gw,
       y = child->core.y;
 
     MoveChild (w, -x, -y);
+}
+
+// Handler for mouse wheel events happening over the Viewport window rather
+// than a scrollbar.  Forward them to the vbar so that we don't have to deal
+// with "increments."  No vbar, no scroll.
+static void HandleMouseWheel (Widget w, XEvent *event, String *params,
+Cardinal *num_params) {
+  Widget vbar = ((ViewportWidget)w)->viewport.vert_bar;
+  if (vbar)
+    XawScrollbarMouseWheel(vbar, event, params, num_params);
 }

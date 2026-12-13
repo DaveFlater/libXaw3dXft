@@ -78,6 +78,8 @@ typedef struct _ViewportPart {
     Boolean usebottom;		/* True iff horiz bars appear at bottom. */
     Boolean useright;		/* True iff vert bars appear at right. */
     XtCallbackList report_callbacks;	/* when size/position changes */
+    int     mouseWheel;         // Number of "increments" to scroll
+                                // (see comments in Scrollbar.h)
 
     /* private state */
     Widget clip, child;		/* The clipping and (scrolled) child widgets */

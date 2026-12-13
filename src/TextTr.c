@@ -121,5 +121,7 @@ Ctrl<Key>backslash:	reconnect-im() \n\
 <Btn2Down>:	insert-selection(PRIMARY, CUT_BUFFER0) \n\
 <Btn3Down>:	extend-start() \n\
 <Btn3Motion>:	extend-adjust() \n\
-<Btn3Up>:	extend-end(PRIMARY, CUT_BUFFER0) \
+<Btn3Up>:	extend-end(PRIMARY, CUT_BUFFER0) \n\
+<Btn4Down>:     mouse-wheel() \n\
+<Btn5Down>:     mouse-wheel() \
 ";

@@ -576,6 +576,32 @@ MovePreviousPage(Widget w, XEvent *event, String *p, Cardinal *n)
   MovePage((TextWidget) w, event, XawsdLeft);
 }
 
+// Handler for mouse wheel events happening over the Text window rather than
+// a scrollbar.  We can scroll by lines directly without ScrollProc's forced
+// conversion to pixels.
+//
+// Some mice have horizontal scroll wheels, but the definitions in X.h only
+// go up to button 5.  Out of scope.
+static void MouseWheel (Widget w, XEvent *event, String *params,
+Cardinal *num_params) {
+  TextWidget ctx = (TextWidget)w;
+  const int lines = ctx->text.mouseWheel;
+  if (lines) {
+    StartAction(ctx, event);
+    switch (event->xbutton.button) {
+    case 4: // negative, up
+      _XawTextVScroll(ctx, -lines);
+      break;
+    case 5: // positive, down
+      _XawTextVScroll(ctx, lines);
+      break;
+    default: // should not be here
+      XtError("libXaw3dXft: unexpected event received in MouseWheel");
+    }
+    EndAction(ctx);
+  }
+}
+
 /************************************************************
  *
  * Delete Routines.
@@ -1829,6 +1855,7 @@ XtActionsRec _XawTextActionsTable[] = {
   {"end-of-file", 		MoveEndOfFile},
   {"scroll-one-line-up", 	ScrollOneLineUp},
   {"scroll-one-line-down", 	ScrollOneLineDown},
+  {"mouse-wheel",               MouseWheel},
 
 /* delete bindings */
 

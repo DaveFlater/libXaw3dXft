@@ -59,7 +59,7 @@ SOFTWARE.
 
 static_assert(Got_XAW_defines);
 typedef struct {
-     /* public */
+    /* public */
     Pixel	  foreground;	/* thumb foreground color */
     XtOrientation orientation;	/* horizontal or vertical */
     XtCallbackList scrollProc;	/* proportional scroll */
@@ -81,11 +81,14 @@ typedef struct {
     Dimension	  min_thumb;	/* minimum size for the thumb. */
     float         picked;       /* How much of the thumb is picked *
 				 * when scrolling starts */
-     /* private */
+    int           mouseWheel;   // Number of "increments" to scroll
+                                // (see comments in Scrollbar.h)
+    Dimension     scrollIncrement;  // Increment override (pixels)
+
+    /* private */
 #ifdef XAW_ARROW_SCROLLBARS
     XtIntervalId  timer_id;     /* autorepeat timer; remove on destruction */
     char	  scroll_mode;	/* 0:none 1:up/back 2:track 3:down/forward */
-    Dimension	  scroll_steps; /* number of steps when using mouse wheel */
 #else
     Cursor        inactiveCursor; /* the normal cursor for scrollbar */
     char          direction;	/* a scroll has started; which direction */
