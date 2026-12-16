@@ -415,6 +415,9 @@ targetFileProc  | TargetFileProc  | Pointer | {return False;}
 A "target file" is a file that is of the kind that the application wants the
 user to select.
 
+The directory resource gives the path of the directory whose contents are
+listed.
+
 The directoryColor and targetFileColor resources give the foreground colors
 that are used to display the names of directories and target files,
 respectively.  A directory that is also a target file will be shown in
