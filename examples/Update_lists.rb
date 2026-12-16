@@ -12,6 +12,7 @@ File.open('Makefile_programs.am', 'w') {|fp|
   progs3.each{|prog|
     fp.print "#{prog}_SOURCES = #{prog}.c\n"
   }
+  fp.print "FileBrowser_LDADD = $(LDADD) -lmagic\n"
 }
 File.open('Makefile_dist_examples.am', 'w') {|fp|
   manifest = Dir['*'] - Dir['*~'] - Dir['*.aside']

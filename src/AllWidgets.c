@@ -42,6 +42,7 @@ in this Software without prior written authorization from the X Consortium.
 #include <X11/Xaw3dXft/AsciiText.h>
 #include <X11/Xaw3dXft/Box.h>
 #include <X11/Xaw3dXft/Dialog.h>
+#include <X11/Xaw3dXft/FileBrowser.h>
 #include <X11/Xaw3dXft/Form.h>
 #include <X11/Xaw3dXft/Grip.h>
 #include <X11/Xaw3dXft/Layout.h>
@@ -76,6 +77,7 @@ XmuWidgetNode XawWidgetArray[] = {
 { "constraint", &constraintWidgetClass },
 { "core", &coreWidgetClass },
 { "dialog", &dialogWidgetClass },
+{ "fileBrowser", &fileBrowserWidgetClass },
 { "form", &formWidgetClass },
 { "grip", &gripWidgetClass },
 { "label", &labelWidgetClass },

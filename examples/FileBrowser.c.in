@@ -1,0 +1,134 @@
+/*
+  File browser example
+  Also uses Layout and libmagic
+
+  Copyright © 2026 David Flater
+  X11 license (as per the historical licenses that the package inherits)
+*/
+
+#include <assert.h>
+#include <limits.h>
+#include <magic.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sysexits.h>
+#include "prefs.h"
+
+#if WIDGETS < 2
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+  printf("This example is not supported by Xaw or Xaw3d.\n");
+  return EX_OK;
+}
+#else
+
+#include <@INCLUDEPATH@/Command.h>
+#include <@INCLUDEPATH@/FileBrowser.h>
+#include <@INCLUDEPATH@/Layout.h>
+
+typedef struct {
+  String directory;
+  Widget cwdlabel, pickedlabel;
+} ListCallbackData;
+
+void listCallback (Widget w,
+                   XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  FileBrowserWidget fb = (FileBrowserWidget)w;
+  ListCallbackData *data = (ListCallbackData *)client_data;
+  String s = XawFileBrowserGetPath(fb);
+  if (s) {
+    // Assume that we are not picking directories.
+    if (XawFileBrowserIsDirectory(fb)) {
+      strcpy(data->directory, s);
+      XtVaSetValues(w, XtNdirectory, data->directory, NULL);
+      XtVaSetValues(data->cwdlabel, XtNlabel, data->directory, NULL);
+    } else
+      XtVaSetValues(data->pickedlabel, XtNlabel, s, NULL);
+  } else
+    XtVaSetValues(data->pickedlabel, XtNlabel, "That file bogus", NULL);
+}
+
+void exitCallback ([[maybe_unused]] Widget w,
+                   [[maybe_unused]] XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  exit(EX_OK);
+}
+
+// Target: image files
+Boolean targetFileProc (String filename) {
+  static magic_t magic = NULL;
+  if (!magic) {
+    magic = magic_open(MAGIC_NO_CHECK_COMPRESS);
+    if (!magic) {
+      perror("magic_open");
+      exit(EX_SOFTWARE);
+    }
+    if (magic_load(magic, NULL) == -1) {
+      fprintf(stderr, "magic_load: %s\n", magic_error(magic));
+      exit(EX_SOFTWARE);
+    }
+  }
+  const char *filetype = magic_file(magic, filename);
+  if (filetype == NULL) {
+    fprintf(stderr, "%s: %s\n", filename, magic_error(magic));
+    return False;
+  }
+  if (strstr(filetype, "image"))
+    return True;
+  return False;
+}
+
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+
+  char directory[PATH_MAX];
+  strcpy(directory, getenv("HOME"));
+
+  String fallbackResources[] = {
+    favoriteFontResource,
+    "*encoding: UTF8",
+    "*directoryColor: #0022CC",   // blue
+    "*targetFileColor: #C040C0",  // purple-magenta
+    "*Layout.layout: vertical {             \
+        CWDLabel <+inf -inf *>              \
+        FileBrowser <+inf -inf * +inf -inf> \
+        horizontal {                        \
+          PickedLabel <+inf -inf *>         \
+          Exit                              \
+        }                                   \
+      }",
+    NULL};
+
+  XtAppContext appContext;
+  Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+    &argc, argv, fallbackResources, NULL);
+  Screen *screen = XtScreen(appShell);
+
+  Widget layout = XtVaCreateManagedWidget("Layout", layoutWidgetClass,
+    appShell, NULL);
+  Widget cwdlabel = XtVaCreateManagedWidget("CWDLabel", labelWidgetClass,
+    layout, XtNlabel, directory, XtNborderWidth, 0, NULL);
+
+  // We have to give an initial height to the List here or it will use the
+  // worst internal layout.
+  Dimension listHeight = HeightOfScreen(screen) * 0.75f;
+  Widget fileBrowser = XtVaCreateManagedWidget("FileBrowser",
+    fileBrowserWidgetClass, layout, XtNtargetFileProc, targetFileProc,
+    XtNdirectory, directory, XtNverticalList, True, XtNheight, listHeight,
+    NULL);
+
+  Widget pickedlabel = XtVaCreateManagedWidget("PickedLabel", labelWidgetClass,
+    layout, XtNlabel, "Pick a file", XtNborderWidth, 0, XtNjustify,
+    XtJustifyLeft, NULL);
+  Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
+    layout, NULL);
+
+  ListCallbackData data = {directory, cwdlabel, pickedlabel};
+  XtAddCallback(fileBrowser, XtNcallback, listCallback, &data);
+  XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
+
+  XtRealizeWidget(appShell);
+  XtAppMainLoop(appContext);
+  return EX_SOFTWARE;
+}
+
+#endif

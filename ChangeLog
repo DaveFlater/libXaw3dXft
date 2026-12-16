@@ -99,8 +99,11 @@ Next release, v2.0  Dave Flater
   TextSrc.h, TextSink.h, AsciiSrc.h, and/or AsciiSink.h, which are no longer
   included by Text.h.
 
-  - Deleted colorSwitch.
-  See Issue #29.
+  - Replaced List.colorSwitch with new FileBrowser widget.
+  The undocumented colorSwitch resource of List was used in the file browser
+  of XPaint to apply different foreground colors depending on file type.  The
+  new FileBrowser widget is a more complete solution to that particular use
+  case.
 
   Other noteworthy changes:
   - Fixed many glitches.

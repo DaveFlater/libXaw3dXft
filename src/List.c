@@ -148,6 +148,10 @@ static XtActionsRec actions[] = {
       {"Unset",          Unset},
 };
 
+// Stub of GCSelectProc that subclasses may override
+static void defaultListGCSelectProc (Widget w, int item, GC *item_normal_GC,
+GC *item_xor_fgbg_GC, XftColor **item_xftfg) {}
+
 ListClassRec listClassRec = {
   {
 /* core_class fields */
@@ -190,7 +194,7 @@ ListClassRec listClassRec = {
   },
 /* List class fields initialization */
   {
-    /* not used			*/	0
+    /* GCSelectProc */                  defaultListGCSelectProc
   },
 };
 
@@ -254,71 +258,57 @@ static void get_or_change_GCs (ListWidget lw) {
 }
 
 
-/* CalculatedValues()
- *
- * Routine checks/computations that must be done after data change.
- *
- * These calculations were needed in SetValues.  They were in ResetList.
- * ResetList called ChangeSize, which made an XtGeometryRequest.  You
- * MAY NOT change your geometry from within a SetValues. (Xt man,
- * sect. 9.7.2)  So, I factored these changes out. */
+/* Refigure metrics after data change. */
+static void CalculateValues (Widget w) {
+  ListWidget lw = (ListWidget)w;
 
-static void
-CalculatedValues(Widget w)
-{
-    ListWidget lw = (ListWidget) w;
+  /* If list is NULL then the list will just be the name of the widget. */
+  if (lw->list.list == NULL) {
+    lw->list.list = &(lw->core.name);
+    lw->list.nitems = 1;
+  }
 
-    /* If list is NULL then the list will just be the name of the widget. */
+  /* Get number of items. */
+  if (lw->list.nitems == 0)
+    for ( ; lw->list.list[lw->list.nitems] != NULL ; lw->list.nitems++);
 
-    if (lw->list.list == NULL) {
-      lw->list.list = &(lw->core.name);
-      lw->list.nitems = 1;
+  /* Get row height and column width (expensive). */
+  Dimension max_width = 0, max_height = 0;
+  Display *display = XtDisplay(lw);
+  for (Cardinal i=0; i < lw->list.nitems; ++i) {
+    Dimension width, height;
+    String s = lw->list.list[i];
+    if (s) {
+      Xaw3dXftSizeAnyString(display, lw->list.font, lw->list.fontset,
+	lw->list.xftfont, lw->simple.international, lw->list.encoding, s, &width,
+	&height);
+      if (width  > max_width)  max_width  = width;
+      if (height > max_height) max_height = height;
     }
-
-    /* Get number of items. */
-
-    if (lw->list.nitems == 0)
-      for ( ; lw->list.list[lw->list.nitems] != NULL ; lw->list.nitems++);
-
-    /* Get row height and column width (expensive). */
-    Dimension max_width = 0, max_height = 0;
-    Display *display = XtDisplay(lw);
-    for (Cardinal i=0; i < lw->list.nitems; ++i) {
-      Dimension width, height;
-      String s = lw->list.list[i];
-      if (s) {
-	Xaw3dXftSizeAnyString(display, lw->list.font, lw->list.fontset,
-          lw->list.xftfont, lw->simple.international, lw->list.encoding, s, &width,
-	  &height);
-	if (width  > max_width)  max_width  = width;
-	if (height > max_height) max_height = height;
-      }
-    }
-    lw->list.row_height = max_height + lw->list.row_space;
-    if (LongestFree(lw))
-      lw->list.longest = max_width;
-    lw->list.col_width = lw->list.longest + lw->list.column_space;
+  }
+  lw->list.row_height = max_height + lw->list.row_space;
+  if (LongestFree(lw))
+    lw->list.longest = max_width;
+  lw->list.col_width = lw->list.longest + lw->list.column_space;
 }
 
 
-/*	Function Name: ResetList
- *	Description: Resets the new list when important things change.
- *	Arguments: w - the widget.
- *                 changex, changey - allow the height or width to change?
- *
- *	Returns: TRUE if width or height have been changed
- */
-
-static void
-ResetList(Widget w, Boolean changex, Boolean changey)
-{
-    Dimension width = w->core.width;
-    Dimension height = w->core.height;
-
-    CalculatedValues( w );
-
-    if( Layout( w, changex, changey, &width, &height ) )
-      ChangeSize( w, width, height );
+void _XawProtectedListChange (Widget w, Boolean isSetValues) {
+  ListWidget lw = (ListWidget)w;
+  CalculateValues(w);
+  if (isSetValues) {
+    // In SetValues, we are not supposed to actually change size.  We modify
+    // the width and height fields and Xt then turns it into a geometry
+    // change request.
+    Layout(w, WidthFree(lw), HeightFree(lw), &lw->core.width, &lw->core.height);
+  } else {
+    // Otherwise, if Layout decides to resize, we have to deal with the
+    // geometry request protocol ourselves.
+    Dimension width = w->core.width,
+             height = w->core.height;
+    if (Layout(w, WidthFree(lw), HeightFree(lw), &width, &height))
+      ChangeSize(w, width, height);
+  }
 }
 
 
@@ -397,10 +387,9 @@ static void ClassInitialize () {
  *	Returns: none
  */
 
-static void
-Initialize(Widget junk, Widget new, ArgList args, Cardinal *num_args)
+static void Initialize (Widget junk, Widget new, ArgList args, Cardinal *num_args)
 {
-    ListWidget lw = (ListWidget) new;
+    ListWidget lw = (ListWidget)new;
 
     /*
      * Initialize all private resources.
@@ -429,7 +418,7 @@ Initialize(Widget junk, Widget new, ArgList args, Cardinal *num_args)
                         (lw->list.longest != 0) * LongestLock;
 
     get_or_change_GCs(lw);
-    ResetList( new, WidthFree( lw ), HeightFree( lw ) );
+    _XawProtectedListChange(new, False);
     lw->list.want_highlighted = lw->list.is_highlighted = NO_HIGHLIGHT;
 }
 
@@ -598,11 +587,19 @@ static void PaintItemName (Widget w, int item) {
   Display *display = XtDisplay(w);
   Window window = XtWindow(w);
 
+  // Hook for item-dependent foreground colors
+  GC item_normal_GC = lw->list.normal_GC,
+     item_xor_fgbg_GC = lw->list.xor_fgbg_GC;
+  XftColor *item_xftfg = &lw->list.xftfg;
+  ListWidgetClass class = (ListWidgetClass)w->core.widget_class;
+  (*class->list_class.GCSelectProc)(w, item, &item_normal_GC,
+    &item_xor_fgbg_GC, &item_xftfg);
+
   // Possibly restore a background pixmap before mangling it.
   XClearArea(display, window, x, y, cell_width, cell_height, False);
   if (shouldHighlight) {
     GC gc = (lw->list.highlightStyle == ListHighlightReverse ?
-	     lw->list.xor_fgbg_GC : lw->list.xor_bghl_GC);
+	     item_xor_fgbg_GC : lw->list.xor_bghl_GC);
     XFillRectangle(display, window, gc, x, y, cell_width, cell_height);
   }
 
@@ -622,8 +619,8 @@ static void PaintItemName (Widget w, int item) {
       gc = lw->list.rev_GC;
       xfg = &lw->list.xftbg;
     } else {
-      gc = lw->list.normal_GC;
-      xfg = &lw->list.xftfg;
+      gc = item_normal_GC;
+      xfg = item_xftfg;
     }
     Dimension text_width = cell_width - lw->list.column_space,
               text_height = cell_height - lw->list.row_space;
@@ -747,15 +744,14 @@ Resize(Widget w)
  * w - the widget.
  * xfree, yfree - TRUE if we are free to resize the widget in
  *                this direction.
- * width, height- the is the current width and height that we are going
+ * width, height- the is the current width and height that
  *                we are going to layout the list widget to,
  *                depending on xfree and yfree of course.
  *
  * RETURNS: TRUE if width or height have been changed. */
 
-static Boolean
-Layout(Widget w, Boolean xfree, Boolean yfree, Dimension *width, Dimension *height)
-{
+static Boolean Layout (Widget w, Boolean xfree, Boolean yfree, Dimension *width,
+Dimension *height) {
     ListWidget lw = (ListWidget) w;
     Boolean change = FALSE;
 
@@ -980,10 +976,8 @@ SetValues(Widget current, Widget request, Widget new, ArgList args, Cardinal *nu
 	(cl->simple.international != nl->simple.international) ||
 	(cl->list.xftfont         != nl->list.xftfont)         ||
 	(cl->list.list            != nl->list.list)          )   {
-        CalculatedValues( new );
-        Layout( new, WidthFree( nl ), HeightFree( nl ),
-			 &nl->core.width, &nl->core.height );
-        redraw = True;
+      _XawProtectedListChange(new, True);
+      redraw = True;
     }
 
     if (cl->list.list != nl->list.list || !XtIsSensitive(new))
@@ -1038,9 +1032,6 @@ XawListChange(Widget w, char ** list, int nitems, int longest,
 	      Boolean resize_it)
 {
     ListWidget lw = (ListWidget) w;
-    Dimension new_width = w->core.width;
-    Dimension new_height = w->core.height;
-
     lw->list.list = (String *) list;
 
     // You should have used Cardinal
@@ -1059,12 +1050,7 @@ XawListChange(Widget w, char ** list, int nitems, int longest,
 
     lw->list.longest = longest;
 
-    CalculatedValues( w );
-
-    if( Layout( w, WidthFree( w ), HeightFree( w ),
-		&new_width, &new_height ) )
-        ChangeSize( w, new_width, new_height );
-
+    _XawProtectedListChange(w, False);
     lw->list.is_highlighted = lw->list.want_highlighted = NO_HIGHLIGHT;
     if ( XtIsRealized( w ) )
       Redisplay( w, (XEvent *)NULL, (Region)NULL );

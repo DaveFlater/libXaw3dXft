@@ -55,7 +55,12 @@ in this Software without prior written authorization from the X Consortium.
 
 /* New fields for the List widget class record */
 
-typedef struct {int foo;} ListClassPart;
+typedef void (*_XawListGCSelectProc) (Widget w, int item, GC *item_normal_GC,
+  GC *item_xor_fgbg_GC, XftColor **item_xftfg);
+
+typedef struct {
+  _XawListGCSelectProc GCSelectProc;
+} ListClassPart;
 
 /* Full class record declaration */
 typedef struct _ListClassRec {
@@ -111,6 +116,10 @@ typedef struct {
     Visual *    visual;
 } ListPart;
 
+// For internal use in List and its subclasses:  notify List that the list
+// has been changed.  Set isSetValues when calling from SetValues because the
+// resize protocol is different.
+void _XawProtectedListChange (Widget w, Boolean isSetValues);
 
 /****************************************************************
  *

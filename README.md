@@ -398,10 +398,58 @@ using Xt[Va]CreateManagedWidget.
 
 ## <a name="newclasses"></a>Classes not present in Athena Widgets
 
+### <a name="filebrowser"></a>FileBrowser
+
+The FileBrowser widget class is new in Xaw3dXft 2.0.  It is a subclass of
+List where the list is filled with a file system directory listing.  It has
+the following resources in addition to those that it inherits from Core,
+Simple, and List:
+
+Name   | Class   | RepType | Default value
+:---   | :---    | :---    | :---
+directory       | Directory       | String  | "/"
+directoryColor  | DirectoryColor  | Pixel   | XtDefaultForeground
+targetFileColor | TargetFileColor | Pixel   | XtDefaultForeground
+targetFileProc  | TargetFileProc  | Pointer | {return False;}
+
+A "target file" is a file that is of the kind that the application wants the
+user to select.
+
+The directoryColor and targetFileColor resources give the foreground colors
+that are used to display the names of directories and target files,
+respectively.  A directory that is also a target file will be shown in
+targetFileColor.  All other file names will be displayed in the regular List
+foreground color.
+
+The targetFileProc resource takes a function of type Boolean
+(*_XawTargetFileProc) (String absolute_pathname).  This function receives a
+canonicalized absolute pathname and returns True if the named file is of the
+target kind, False if not.  The default function always returns False.
+
+The application gets notified of user selections by adding a callback as one
+does with a List.  FileBrowser does not limit these selections to target
+files.  It is on the application to change directories (or not) when the user
+selects a directory and to respond as it sees fit to the selection of both
+target and non-target files.
+
+The list itself is managed by FileBrowser and should not be touched by the
+application.
+
+The following convenience functions are declared in FileBrowser.h:
+
+Function               | Description
+--- | ---
+XawFileBrowserGetPath | Returns a static buffer containing the canonicalized absolute pathname corresponding to the currently selected file.  Returns NULL if nothing is highlighted or there is a problem with the file (e.g., it's a broken symlink).
+XawFileBrowserIsDirectory | Returns True if the currently selected file is a directory or a symlink to a directory.  Returns False if nothing is highlighted.
+
+[Example code](examples/FileBrowser.c.in) is provided where the target kind
+is image files.
+
+
 ### Layout
 
-The Layout widget class does not exist in Xaw.  It was created out-of-tree
-by Keith Packard and apparently merged into Xaw3d but not Xaw.
+The Layout widget class was created out-of-tree by Keith Packard.  It was
+merged into Xaw3d but not Xaw.
 
 Layout is an alternative to Form that defines the layout with hierarchical,
 TeX-style constraints.  It has the following resources in addition to those
@@ -1411,9 +1459,12 @@ Applications that include Text.h might now need to add includes for
 TextSrc.h, TextSink.h, AsciiSrc.h, and/or AsciiSink.h, which are no longer
 included by Text.h.
 
-**Deleted colorSwitch**
+**Replaced List.colorSwitch with new FileBrowser widget**
 
-See [Issue \#29](https://github.com/DaveFlater/libXaw3dXft/issues/29).
+The undocumented colorSwitch resource of List was used in the file browser of
+XPaint to apply different foreground colors depending on file type.  The new
+[FileBrowser](#filebrowser) widget is a more complete solution to that
+particular use case.
 
 ## <a name="rationale"></a>Rationale for features removed in 2.0
 
@@ -1472,25 +1523,6 @@ The Xaw3dXftProc struct may have been inspired by the Xt idiom in which the
 equivalent of a C++ protected function is implemented by giving subclasses
 access to function pointers.  For functions in the global namespace that an
 application might use, it's just extra indirection.
-
-### colorSwitch resource
-
-The colorSwitch resource of the List widget appeared in Xaw3dXft version
-1.6.2c.  When colorSwitch was set to a function pointer of type void
-(\*SwitchColorFunc) (Widget w, int n, int x, int y, Pixel \*p) and an Xft
-font was used, the function could choose the foreground text colors of list
-items as they were being redrawn.  There was no similar control for the
-background color.
-
-This undocumented resource was used in the file browser of XPaint to apply
-different foreground colors to file names depending on whether they were the
-link to the parent directory, other directories, image files, or other types
-of files.  It was obviously a hack made for exactly that one purpose, and it
-did not integrate nicely with the normal management of colors and
-highlighting by List.  If there's still a need, it would be better to
-implement a file browser widget in Xaw3dXft where colors are associated with
-libmagic file types instead of file name heuristics.  See [Issue
-\#29](https://github.com/DaveFlater/libXaw3dXft/issues/29).
 
 ### Repeater flash
 

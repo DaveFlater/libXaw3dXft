@@ -20,6 +20,7 @@ libXaw3dXft_la_SOURCES = \
   src/Command.c \
   src/Common.c \
   src/Dialog.c \
+  src/FileBrowser.c \
   src/Form.c \
   src/Grip.c \
   src/Label.c \
@@ -78,6 +79,8 @@ xaw3dinclude_HEADERS = \
   include/X11/Xaw3dXft/Dialog.h \
   include/X11/Xaw3dXft/DialogP.h \
   include/X11/Xaw3dXft/Encoding.h \
+  include/X11/Xaw3dXft/FileBrowser.h \
+  include/X11/Xaw3dXft/FileBrowserP.h \
   include/X11/Xaw3dXft/Form.h \
   include/X11/Xaw3dXft/FormP.h \
   include/X11/Xaw3dXft/Grip.h \
