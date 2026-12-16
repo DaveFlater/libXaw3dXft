@@ -165,11 +165,8 @@ static void get_or_change_GCs (FileBrowserWidget fb) {
 static void changeDir (FileBrowserWidget fb) {
   String name_raw = fb->filebrowser.directory;
   assert(name_raw);
-  // The man page for realpath is extremely clear that if you don't give it a
-  // buffer of size PATH_MAX it will allocate one of size PATH_MAX.  There is
-  // no other size for these buffers.
-  char rpath[PATH_MAX];
-  if (!realpath(name_raw, rpath)) {
+  String rpath = realpath(name_raw, NULL);
+  if (!rpath) {
     perror(name_raw);
     XtError("libXaw3dXft: FileBrowser directory is invalid");
   }
@@ -181,13 +178,15 @@ static void changeDir (FileBrowserWidget fb) {
   if (namelen == 0 || rpath[namelen-1] != '/')
     strcpy(fb->filebrowser.dir_shadow + namelen++, "/");
   fb->filebrowser.dir_shadow_len = namelen;
+  free(rpath);
 }
 
 // Return static buffer containing directory + filename.
 // No canonicalization is done here.
 static String fullPath (FileBrowserWidget fb, String filename) {
-  // See previous comments about realpath and PATH_MAX.  There's no
-  // convincing case that these buffers should be dynamically sized.
+  // The man page for realpath is extremely clear that PATH_MAX is a hard
+  // limit.  There's no convincing case that these buffers should be
+  // dynamically sized.
   static char fpath[PATH_MAX];
   assert(filename);
   const size_t dirlen = fb->filebrowser.dir_shadow_len,
@@ -202,6 +201,7 @@ static String fullPath (FileBrowserWidget fb, String filename) {
 // NULL if there is a problem with it (e.g., broken symlink).  Trailing
 // slashes on directories are not provided.
 static String realPath (FileBrowserWidget fb, String filename) {
+  // See comment above about PATH_MAX.
   static char rpath[PATH_MAX];
   if (filename) {
     String fpath = fullPath(fb, filename);
