@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include <limits.h>
 #include <X11/Xaw3dXft/FileBrowser.h>
 #include <X11/Xaw3dXft/ListP.h>
 
@@ -34,10 +33,8 @@ typedef struct {
   // Shadow list and nitems so that I only free memory that belongs to me
   String *list_shadow;
   Cardinal nitems_shadow;
-  // Shadow directory resource to detect changes
-  char raw_dir_shadow[PATH_MAX];
   // Normalized directory name and its length (which will never be 0)
-  char dir_shadow[PATH_MAX];
+  String dir_shadow;
   size_t dir_shadow_len;
 } FileBrowserPart;
 

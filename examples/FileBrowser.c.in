@@ -80,8 +80,12 @@ Boolean targetFileProc (String filename) {
 
 int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
 
-  char directory[PATH_MAX];
-  strcpy(directory, getenv("HOME"));
+  char directory[PATH_MAX],
+       *home = getenv("HOME");
+  if (home && strlen(home) < PATH_MAX)
+    strcpy(directory, home);
+  else
+    strcpy(directory, "/");
 
   String fallbackResources[] = {
     favoriteFontResource,

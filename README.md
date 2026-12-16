@@ -426,14 +426,21 @@ The targetFileProc resource takes a function of type Boolean
 canonicalized absolute pathname and returns True if the named file is of the
 target kind, False if not.  The default function always returns False.
 
-The application gets notified of user selections by adding a callback as one
-does with a List.  FileBrowser does not limit these selections to target
-files.  It is on the application to change directories (or not) when the user
-selects a directory and to respond as it sees fit to the selection of both
-target and non-target files.
+Notes on usage of inherited List resources:
 
-The list itself is managed by FileBrowser and should not be touched by the
-application.
+- Encoding should match what you are using for file names.  The plausible
+  choices are UTF8, 8bit, or Mb.  C library functions treat file names as
+  normal C strings, so encodings where a 0 byte is not a terminator are
+  unusable.
+- The application gets notified of user selections by adding a callback as one
+  does with a List; e.g.,
+  `XtAddCallback(fileBrowser, XtNcallback, listCallback, &data)`.
+  FileBrowser does not limit these selections to target files.  It is on the
+  application to change directories (or not) when the user selects a directory
+  and to respond as it sees fit to the selection of both target and non-target
+  files.
+- The list content is managed by FileBrowser and should not be touched by the
+  application.
 
 The following convenience functions are declared in FileBrowser.h:
 
@@ -442,8 +449,8 @@ Function               | Description
 XawFileBrowserGetPath | Returns a static buffer containing the canonicalized absolute pathname corresponding to the currently selected file.  Returns NULL if nothing is highlighted or there is a problem with the file (e.g., it's a broken symlink).
 XawFileBrowserIsDirectory | Returns True if the currently selected file is a directory or a symlink to a directory.  Returns False if nothing is highlighted.
 
-[Example code](examples/FileBrowser.c.in) is provided where the target kind
-is image files.
+See the [FileBrowser example](examples/FileBrowser.c.in) for a typical use
+that targets image files.
 
 
 ### Layout

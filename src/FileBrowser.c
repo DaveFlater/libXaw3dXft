@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <X11/Xaw3dXft/CommonP.h>
+#include <X11/Xaw3dXft/Encoding.h>
 #include <X11/Xaw3dXft/FileBrowserP.h>
 #include <X11/Xaw3dXft/XawInit.h>
 
@@ -32,7 +33,7 @@ static Boolean defaultTargetFileProc ([[maybe_unused]] String filename) {
 
 static XtResource resources[] = {
   {XtNdirectory,  XtCDirectory, XtRString, sizeof(String),
-    offset(filebrowser.directory), XtRString, "/"},
+    offset(filebrowser.directory), XtRString, NULL},
   {XtNdirectoryColor, XtCDirectoryColor, XtRPixel, sizeof(Pixel),
     offset(filebrowser.directoryColor), XtRString, XtDefaultForeground},
   {XtNtargetFileColor, XtCTargetFileColor, XtRPixel, sizeof(Pixel),
@@ -164,15 +165,18 @@ static void get_or_change_GCs (FileBrowserWidget fb) {
 static void changeDir (FileBrowserWidget fb) {
   String name_raw = fb->filebrowser.directory;
   assert(name_raw);
-  assert(strlen(name_raw) < PATH_MAX);
-  strcpy(fb->filebrowser.raw_dir_shadow, name_raw);
+  // The man page for realpath is extremely clear that if you don't give it a
+  // buffer of size PATH_MAX it will allocate one of size PATH_MAX.  There is
+  // no other size for these buffers.
   char rpath[PATH_MAX];
   if (!realpath(name_raw, rpath)) {
     perror(name_raw);
     XtError("libXaw3dXft: FileBrowser directory is invalid");
   }
   size_t namelen = strlen(rpath);
-  assert(namelen + 1 < PATH_MAX);
+  if (fb->filebrowser.dir_shadow)
+    free(fb->filebrowser.dir_shadow);
+  fb->filebrowser.dir_shadow = XtMalloc(namelen+2);
   strcpy(fb->filebrowser.dir_shadow, rpath);
   if (namelen == 0 || rpath[namelen-1] != '/')
     strcpy(fb->filebrowser.dir_shadow + namelen++, "/");
@@ -182,6 +186,8 @@ static void changeDir (FileBrowserWidget fb) {
 // Return static buffer containing directory + filename.
 // No canonicalization is done here.
 static String fullPath (FileBrowserWidget fb, String filename) {
+  // See previous comments about realpath and PATH_MAX.  There's no
+  // convincing case that these buffers should be dynamically sized.
   static char fpath[PATH_MAX];
   assert(filename);
   const size_t dirlen = fb->filebrowser.dir_shadow_len,
@@ -324,6 +330,16 @@ static void Initialize (Widget request, Widget new, ArgList args,
 Cardinal *num_args) {
   FileBrowserWidget fb = (FileBrowserWidget)new;
 
+  if (fb->list.encoding != XawTextEncoding8bit &&
+      fb->list.encoding != XawTextEncodingUTF8 &&
+      fb->list.encoding != XawTextEncodingMb)
+    XtError("libXaw3dXft: FileBrowser encoding should match what you are using for\nfile names.  Plausible choices are UTF8, 8bit, or Mb.");
+
+  // As in Label:  avoid surprises; always dup the string.
+  fb->filebrowser.directory = strdup(fb->filebrowser.directory ?
+    fb->filebrowser.directory : "/");
+  assert(fb->filebrowser.directory);
+
   fb->filebrowser.directory_GC =
     fb->filebrowser.xor_directorybg_GC =
     fb->filebrowser.targetFile_GC =
@@ -332,6 +348,8 @@ Cardinal *num_args) {
   get_or_change_GCs(fb);
   fb->filebrowser.list_shadow = NULL;
   fb->filebrowser.nitems_shadow = 0;
+  fb->filebrowser.dir_shadow = NULL;
+  fb->filebrowser.dir_shadow_len = 0;
 
   changeDir(fb);
   scanDirectoryIntoList(new);
@@ -362,7 +380,13 @@ ArgList args, Cardinal *num_args) {
   }
 
   // Notice if the directory changed.
-  if (strcmp(newfb->filebrowser.raw_dir_shadow, newfb->filebrowser.directory)) {
+  if (curfb->filebrowser.directory != newfb->filebrowser.directory) {
+    // Always dup the string.
+    if (curfb->filebrowser.directory)
+      free(curfb->filebrowser.directory);
+    newfb->filebrowser.directory = strdup(newfb->filebrowser.directory ?
+      newfb->filebrowser.directory : "/");
+    assert(newfb->filebrowser.directory);
     changeDir(newfb);
     scanDirectoryIntoList(new);
     _XawProtectedListChange(new, True);
@@ -386,4 +410,8 @@ static void Destroy (Widget w) {
     XtReleaseGC(w, fb->filebrowser.targetFile_GC);
   if (fb->filebrowser.xor_targetFilebg_GC)
     XtReleaseGC(w, fb->filebrowser.xor_targetFilebg_GC);
+  if (fb->filebrowser.directory)
+    free(fb->filebrowser.directory);
+  if (fb->filebrowser.dir_shadow)
+    free(fb->filebrowser.dir_shadow);
 }
