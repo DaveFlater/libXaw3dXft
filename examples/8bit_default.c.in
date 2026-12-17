@@ -35,12 +35,12 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
   XtAppContext appContext;
   Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
     &argc, argv, fallbackResources, NULL);
-  Widget formWidget = XtVaCreateManagedWidget("Form", formWidgetClass,
+  Widget form = XtVaCreateManagedWidget("Form", formWidgetClass,
     appShell, NULL);
-  Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, formWidget,
+  Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, form,
     XtNlabel, Latin1Label, NULL);
   Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
-    formWidget, XtNfromVert, label, NULL);
+    form, XtNfromVert, label, NULL);
 
   XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
 

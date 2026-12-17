@@ -65,9 +65,9 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     return EX_OSFILE;
   }
 
-  Widget formWidget = XtVaCreateManagedWidget("Form", formWidgetClass,
+  Widget form = XtVaCreateManagedWidget("Form", formWidgetClass,
     appShell, NULL);
-  Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, formWidget,
+  Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, form,
     XtNfont, GB2312Font,       // Use *this* core font
     XtNlabel, GB2312Label,
     XtNinternational, False,   // Do not let font set override it
@@ -78,7 +78,7 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     NULL);
   // Favorite font still applies to the Exit button
   Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
-    formWidget, XtNfromVert, label, NULL);
+    form, XtNfromVert, label, NULL);
 
   XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
 

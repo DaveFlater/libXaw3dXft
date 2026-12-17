@@ -56,16 +56,16 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
   XtAppContext appContext;
   Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
     &argc, argv, fallbackResources, NULL);
-  Widget layoutWidget = XtVaCreateManagedWidget("Layout", layoutWidgetClass,
+  Widget layout = XtVaCreateManagedWidget("Layout", layoutWidgetClass,
     appShell, NULL);
   (void) XtVaCreateManagedWidget("Compressible", labelWidgetClass,
-    layoutWidget, NULL);
+    layout, NULL);
   (void) XtVaCreateManagedWidget("Stretchable", labelWidgetClass,
-    layoutWidget, NULL);
+    layout, NULL);
   (void) XtVaCreateManagedWidget("Rigid", labelWidgetClass,
-    layoutWidget, NULL);
+    layout, NULL);
   Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
-    layoutWidget, NULL);
+    layout, NULL);
 
   XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
 
