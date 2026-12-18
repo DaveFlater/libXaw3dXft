@@ -1,6 +1,7 @@
-noinst_PROGRAMS = 8bit_ISO8859_7 8bit_default Char2b_GB2312 FileBrowser Layout1 Layout2 xwidgets
+noinst_PROGRAMS = 8bit_ISO8859_7 8bit_default AscentDescent Char2b_GB2312 FileBrowser Layout1 Layout2 xwidgets
 8bit_ISO8859_7_SOURCES = 8bit_ISO8859_7.c
 8bit_default_SOURCES = 8bit_default.c
+AscentDescent_SOURCES = AscentDescent.c
 Char2b_GB2312_SOURCES = Char2b_GB2312.c
 FileBrowser_SOURCES = FileBrowser.c
 Layout1_SOURCES = Layout1.c

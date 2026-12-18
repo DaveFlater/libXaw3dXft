@@ -1,0 +1,183 @@
+/*
+  Test font height metrics
+
+  Copyright © 2026 David Flater
+  X11 license (as per the historical licenses that the package inherits)
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sysexits.h>
+#include <X11/StringDefs.h>
+#include "prefs.h"
+
+#include <@INCLUDEPATH@/Command.h>
+#include <@INCLUDEPATH@/Form.h>
+#include <@INCLUDEPATH@/Label.h>
+#include <@INCLUDEPATH@/List.h>
+#include <@INCLUDEPATH@/MenuButton.h>
+#include <@INCLUDEPATH@/SmeBSB.h>
+#include <@INCLUDEPATH@/SimpleMenu.h>
+
+void exitCallback ([[maybe_unused]] Widget w,
+                   [[maybe_unused]] XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  exit(EX_OK);
+}
+
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+
+  String fallbackResources[] = {
+    "*font: " favoriteCoreFont,
+    "*vertSpace: 0",
+    NULL};
+  XtAppContext appContext;
+  Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+    &argc, argv, fallbackResources, NULL);
+  Widget form = XtVaCreateManagedWidget("Form", formWidgetClass,
+    appShell, NULL);
+
+#if WIDGETS == 2
+  String labelTextUTF8 = "Qjggɥʞʮʯ ÅǺǞẪŜḮѼ";
+  String listTextUTF8[] = {labelTextUTF8, labelTextUTF8,
+			   labelTextUTF8, labelTextUTF8, nullptr};
+  #define coreLabelText labelTextUTF8
+  #define coreEncoding XawTextEncodingUTF8
+  #define titleText "— Core font —"
+#else
+  // Xaw/Xaw3d use plain old strdup on the label text.  We can't smuggle any
+  // ASCII characters in through Char2b because their byte1 is zero.  Å is
+  // out because its byte2 is zero.  
+  // iconv -t UTF16BE <<< 'ɥʞʮʯǺǞẪŜḮѼ' | od -An -v -t o1 | tr ' ' '\\'
+  // String labelShortC2b = "\002\145\002\236\002\256\002\257\001\372"
+  //                        "\001\336\036\252\001\134\036\056\004\174"
+  //                        "\000";
+  String coreLabelText = "Qjgg| \305\302\301\321"; // Latin-1 ÅÂÁÑ
+  #define coreEncoding XawTextEncoding8bit
+  #define titleText "-- Core font --"
+#endif
+  String coreListText[] = {coreLabelText, coreLabelText,
+			   coreLabelText, coreLabelText, nullptr};
+
+  Widget coreForm = XtVaCreateManagedWidget("coreForm", formWidgetClass,
+    form, NULL);
+  Widget coreTitle = XtVaCreateManagedWidget("coreTitle", labelWidgetClass,
+    coreForm,
+    XtNlabel, titleText,
+    XtNencoding, coreEncoding,
+    XtNborderWidth, 0,
+    NULL);
+  Widget coreLabel1 = XtVaCreateManagedWidget("coreLabel1", labelWidgetClass,
+    coreForm,
+    XtNfromVert, coreTitle,
+    XtNlabel, coreLabelText,
+    XtNencoding, coreEncoding,
+    NULL);
+  (void) XtVaCreateManagedWidget("coreLabel2", labelWidgetClass,
+    coreForm,
+    XtNfromVert, coreTitle,
+    XtNfromHoriz, coreLabel1,
+    XtNlabel, coreLabelText,
+    XtNencoding, coreEncoding,
+    XtNinternalHeight, 0,
+    NULL);
+  Widget coreCommand = XtVaCreateManagedWidget("coreCommand", commandWidgetClass,
+    coreForm,
+    XtNfromVert, coreLabel1,
+    XtNlabel, coreLabelText,
+    XtNencoding, coreEncoding,
+    NULL);
+  Widget coreList = XtVaCreateManagedWidget("coreList", listWidgetClass,
+    coreForm,
+    XtNfromVert, coreCommand,
+    XtNlist, coreListText,
+    XtNencoding, coreEncoding,
+    NULL);
+  Widget coreMenuButton = XtVaCreateManagedWidget("coreMenuButton",
+    menuButtonWidgetClass, coreForm,
+    XtNfromVert, coreList,
+    XtNlabel, coreLabelText,
+    XtNencoding, coreEncoding,
+    XtNmenuName, "coreMenu",
+    NULL);
+  Widget coreMenu = XtVaCreatePopupShell("coreMenu", simpleMenuWidgetClass,
+    coreMenuButton, NULL);
+  (void) XtVaCreateManagedWidget("coreMenuItem1", smeBSBObjectClass, coreMenu,
+    XtNlabel, coreLabelText, XtNencoding, coreEncoding, NULL);
+  (void) XtVaCreateManagedWidget("coreMenuItem2", smeBSBObjectClass, coreMenu,
+    XtNlabel, coreLabelText, XtNencoding, coreEncoding, NULL);
+  (void) XtVaCreateManagedWidget("coreMenuItem2", smeBSBObjectClass, coreMenu,
+    XtNlabel, coreLabelText, XtNencoding, coreEncoding, NULL);
+
+#if WIDGETS == 2
+
+  Widget xftForm = XtVaCreateManagedWidget("xftForm", formWidgetClass,
+    form, XtNfromHoriz, coreForm, NULL);
+  Widget xftTitle = XtVaCreateManagedWidget("xftTitle", labelWidgetClass,
+    xftForm,
+    XtNlabel, "— Xft font —",
+    XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont,
+    XtNborderWidth, 0,
+    NULL);
+  // Default internalHeight is 2
+  Widget xftLabel1 = XtVaCreateManagedWidget("xftLabel1", labelWidgetClass,
+    xftForm,
+    XtNfromVert, xftTitle,
+    XtNlabel, labelTextUTF8,
+    XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont,
+    NULL);
+  (void) XtVaCreateManagedWidget("xftLabel2", labelWidgetClass,
+    xftForm,
+    XtNfromVert, xftTitle,
+    XtNfromHoriz, xftLabel1,
+    XtNlabel, labelTextUTF8,
+    XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont,
+    XtNinternalHeight, 0,
+    NULL);
+  Widget xftCommand = XtVaCreateManagedWidget("xftCommand", commandWidgetClass,
+    xftForm,
+    XtNfromVert, xftLabel1,
+    XtNlabel, labelTextUTF8,
+    XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont,
+    NULL);
+  Widget xftList = XtVaCreateManagedWidget("xftList", listWidgetClass,
+    xftForm,
+    XtNfromVert, xftCommand,
+    XtNlist, listTextUTF8,
+    XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont,
+    NULL);
+  Widget xftMenuButton = XtVaCreateManagedWidget("xftMenuButton",
+    menuButtonWidgetClass, xftForm,
+    XtNfromVert, xftList,
+    XtNlabel, labelTextUTF8,
+    XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont,
+    XtNmenuName, "xftMenu",
+    NULL);
+  Widget xftMenu = XtVaCreatePopupShell("xftMenu", simpleMenuWidgetClass,
+    xftMenuButton, NULL);
+  (void) XtVaCreateManagedWidget("xftMenuItem1", smeBSBObjectClass, xftMenu,
+    XtNlabel, labelTextUTF8, XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont, NULL);
+  (void) XtVaCreateManagedWidget("xftMenuItem2", smeBSBObjectClass, xftMenu,
+    XtNlabel, labelTextUTF8, XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont, NULL);
+  (void) XtVaCreateManagedWidget("xftMenuItem2", smeBSBObjectClass, xftMenu,
+    XtNlabel, labelTextUTF8, XtNencoding, XawTextEncodingUTF8,
+    XtNxftFont, favoriteXftFont, NULL);
+
+#endif
+
+  Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass, form,
+    XtNfromVert, coreForm, NULL);
+  XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
+
+  XtRealizeWidget(appShell);
+  XtAppMainLoop(appContext);
+  return EX_SOFTWARE;
+}
