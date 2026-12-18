@@ -312,9 +312,12 @@ Dimension *ascent, Dimension *width) {
       that can be set in the font name:  minspace=true.
     */
     if (ascent) *ascent = xftFont->ascent;
-    // ???  Choose your poison
-    if (height) *height = xftFont->height;
-    // if (height) *height = xftFont->ascent + xftFont->descent;
+    if (height) {
+      // ascent + descent was insufficient for Libertinus Sans-18 ʯ.
+      const Dimension h1 = xftFont->height,
+	              h2 = xftFont->ascent + xftFont->descent + 1;
+      *height = (h1 > h2 ? h1 : h2);
+    }
   } else if (international) {
     /*
       struct XFontSetExtents has max_ink_extent and max_logical_extent.  Each
@@ -340,6 +343,8 @@ Dimension *ascent, Dimension *width) {
       them being chopped off.  The extents change when you change the
       CHARSET_REGISTRY and CHARSET_ENCODING fields of the XLFD.
     */
+    // Xlib has no baseline ambiguity.  If the baseline is at y, the extent
+    // goes down to y + font.descent - 1, and height is ascent + descent.
     assert(font);
     if (ascent) *ascent = font->max_bounds.ascent;
     if (height) *height = font->max_bounds.ascent + font->max_bounds.descent;
