@@ -1214,6 +1214,53 @@ were probably used for debugging.
 
 ## <a name="difficulties"></a>Notes on known difficulties
 
+### <a name="fontmetrics"></a>Text sizing
+
+There are at least three different ways to determine the height of text, none
+of which is satisfactory for the sizing of widgets in Xaw3dXft:
+
+1. The nominal or logical height of a font is the distance from one baseline
+to the next that would be used when typesetting a proper document.  In a
+document, it is okay if the glyphs in one line of text occasionally overlap
+with the preceding or next line or protrude into the page margins.  This
+metric yields nice, normal, consistent-looking text if you can draw it that
+way.  The problem for Xaw3dXft is that each widget is its own "page" with a
+hard boundary.  If you use the logical height, labels get chopped off all the
+time.  If you ignore cell boundaries when rendering text, highlighting a
+single list item becomes infinitely complex.
+
+2. The maximum height of a font is the actual height of its tallest glyph.
+This metric avoids chopping off text, but it wastes a lot of vertical space.
+Adjacent lines of text are consistent, but the line spacing is too wide.  A
+further complication is that the maximum height is not unique to a font but
+depends on the character repertoire too:  a core font that is loaded as
+...-iso8859-1 will have tighter spacing than if it is loaded as
+...-iso10646-1.
+
+3. One can determine the exact height of a *specific text string*.  If you do
+this for every string, there will be no wasted space and no chopped-off text,
+but the vertical alignment of text in adjacent widgets will be inconsistent
+and random.
+
+Xaw3dXft attempts to use option 2, but it relies on the font system to give
+an honest answer.  That is not necessarily the answer that one gets from a
+brute-force inspection of every glyph in the font.
+
+For text width, there are basically two ways to go:
+
+1. Each code point has a single, fixed glyph.  The glyphs might differ in
+width, but you can always determine the width of a string by summing the
+predetermined widths of the separate characters.  Monospace fonts are a
+special case in which every character has the same width.
+
+2. The text rendering engine does contextual glyph substitution, positioning,
+kerning, etc.  You cannot determine the width of a string by summing the
+nominal widths of the separate characters; you can only determine the width
+of a *specific text string*.
+
+Xft and Xaw3dXft are limited to option 1.  Option 2 would be a huge problem
+for the Text widget.
+
 ### <a name="improblems"></a>Input method troubleshooting
 
 Input methods are associated with Text widgets and with the VendorShell.
