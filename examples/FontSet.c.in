@@ -69,7 +69,7 @@ XFontSet getFontSet (Display *display, char const * const fontlist) {
   return fontSet;
 }
 
-int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+int main (int argc, char **argv) {
   // Locales are mandatory for font sets.
   chlocale("en_US.UTF8");
 

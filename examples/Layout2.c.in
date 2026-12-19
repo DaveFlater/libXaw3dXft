@@ -28,7 +28,7 @@ void exitCallback ([[maybe_unused]] Widget w,
   exit(EX_OK);
 }
 
-int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+int main (int argc, char **argv) {
 
   /*
     I struggle to think of a useful use case for 2-dimensional glue.  In this

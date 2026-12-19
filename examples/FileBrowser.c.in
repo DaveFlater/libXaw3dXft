@@ -78,7 +78,7 @@ Boolean targetFileProc (String filename) {
   return False;
 }
 
-int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+int main (int argc, char **argv) {
 
   char directory[PATH_MAX],
        *home = getenv("HOME");

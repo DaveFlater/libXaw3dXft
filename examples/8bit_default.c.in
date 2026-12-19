@@ -22,7 +22,7 @@ void exitCallback ([[maybe_unused]] Widget w,
   exit(EX_OK);
 }
 
-int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+int main (int argc, char **argv) {
 
   String Latin1Label = "Latin-1 is still the default.\n"
     "A is for almák\n"
