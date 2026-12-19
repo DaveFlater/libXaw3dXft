@@ -1,0 +1,158 @@
+/*
+  Demonstrate use of a font set.  This is to prove that it still works for
+  backward compatibility.  New apps should just use a Unicode font.
+
+  Copyright © 2026 David Flater
+  X11 license (as per the historical licenses that the package inherits)
+*/
+
+#include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sysexits.h>
+#include <X11/StringDefs.h>
+#include "prefs.h"
+
+#include <@INCLUDEPATH@/Command.h>
+#include <@INCLUDEPATH@/Form.h>
+#include <@INCLUDEPATH@/Label.h>
+
+void exitCallback ([[maybe_unused]] Widget w,
+                   [[maybe_unused]] XtPointer client_data,
+                   [[maybe_unused]] XtPointer call_data) {
+  exit(EX_OK);
+}
+
+void chlocale (char const * const l) {
+  if (!setlocale(LC_CTYPE, l)) {
+    fprintf(stderr, "setlocale %s failed\n", l);
+    exit(EX_SOFTWARE);
+  }
+  if (!XSupportsLocale()) {
+    fprintf(stderr, "Xlib says it does not support locale %s\n", l);
+    exit(EX_SOFTWARE);
+  }
+}
+
+// Get a font set with maximum debugging output.  This whole function is
+// unnecessary if the default font set works.
+XFontSet getFontSet (Display *display, char const * const fontlist) {
+  fprintf(stderr, "getFontSet '%s'\n", fontlist);
+
+  char **missing_charset_list_return, *def_string_return;
+  int missing_charset_count_return;
+  XFontSet fontSet = XCreateFontSet(display, fontlist,
+    &missing_charset_list_return, &missing_charset_count_return,
+    &def_string_return);
+  if (!fontSet) {
+    fprintf(stderr, "XCreateFontSet failed completely; cannot continue\n");
+    exit(EX_SOFTWARE);
+  }
+  if (missing_charset_list_return) {
+    fprintf(stderr, "XCreateFontSet partially failed\n");
+    fprintf(stderr, "%d charsets are missing\n", missing_charset_count_return);
+    for (int i=0; i<missing_charset_count_return; ++i)
+      fprintf(stderr, "Missing charset: %s\n", missing_charset_list_return[i]);
+  }
+  if (def_string_return)
+    fprintf(stderr, "Default string = '%s' length = %zu\n", def_string_return,
+      strlen(def_string_return));
+
+  XFontStruct **font_struct_list;
+  char **font_name_list;
+  const int xfofsret =
+    XFontsOfFontSet(fontSet, &font_struct_list, &font_name_list);
+  fprintf(stderr, "Font set contains %d fonts\n", xfofsret);
+  for (int i=0; i<xfofsret; ++i)
+    fprintf(stderr, "Font %d is %s\n", i, font_name_list[i]);
+
+  return fontSet;
+}
+
+int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
+  // Locales are mandatory for font sets.
+  chlocale("en_US.UTF8");
+
+  /*
+    /usr/share/X11/locale/en_US.UTF-8/XLC_LOCALE wants the following
+    encodings, in this order:
+
+      ISO8859-1 (once for ASCII, again for the other half)
+      ISO8859-2
+      ISO8859-3
+      ISO8859-4
+      ISO8859-5
+      KOI8-R
+      ISO8859-7
+      ISO8859-9
+      ISO8859-13
+      ISO8859-14
+      ISO8859-15
+      JISX0208.1983-0
+      KSC5601.1987-0
+      GB2312.1980-0
+      JISX0201.1976-0
+      ISO10646-1
+
+    There is no way to assemble a complete, consistent font set using the
+    fonts that my distro installed.  The four CJK encodings are provided only
+    by specialty fonts having a maximum size of 24 px.
+  */
+  #define fontList \
+    "-adobe-helvetica-bold-r-normal-*-34-*-*-*-*-*-*-*, "	\
+    "-misc-liberation sans-bold-r-normal-*-34-*-*-*-*-*-*-*, "  \
+    "-*-*-*-*-*-*-24-*-*-*-*-*-*-*"
+
+  // The xtDefaultFontSet fallback resource should populate the default font
+  // set.  If that fails, you get this message from libXt:
+  //   Warning: Missing charsets in String to FontSet conversion
+  //   Warning: Unable to load any usable fontset
+  String fallbackResources[] = {
+    favoriteFontResource,
+    "*xtDefaultFontSet: " fontList,
+    NULL};
+  XtAppContext appContext;
+  Widget appShell = XtVaAppInitialize(&appContext, "Example", NULL, 0,
+    &argc, argv, fallbackResources, NULL);
+
+  // Create the font set again with full debugging.  The resulting XFontSet
+  // can be explicitly provided to widgets with XtNfontSet but is redundant
+  // if the default font set works.
+  XFontSet fontSet = getFontSet(XtDisplay(appShell), fontList);
+
+  String labelText =
+    "Basic Latin abcdefghijklmnopq\n"
+    "Latin-1 Supplement £¥§µÅß±×÷\n"
+    "Latin Extended-A Ąėěŋŝſ\n"
+    "Latin Extended-B ƀƆƔƟƩǆ\n"
+    "Greek and Coptic αβγδεζ\n"
+    "Cyrillic абвгдеж\n"
+    "Cyrillic Supplement ԃԆԊԑԙԬ\n"
+    "Hebrew אבגדהו\n"
+    "Devanagari ऄअआइईउ\n"
+    "Latin Extended Additional ḀḈẍẞẟẪ\n"
+    "Greek Extended ἀἁἂἃἄἅ\n"
+    "General Punctuation ‱‼‽⁇⁈⁉\n"
+    "Mathematical Operators ∀∁∂∃∄∅∞≈≤≥\n"
+    "CJK Unified Ideographs 中文字体测试\n"
+    "Seussian Latin Extensions \n"
+    "Phaistos Disc 𐇐𐇑𐇒𐇓𐇔𐇕";
+
+  Widget form = XtVaCreateManagedWidget("Form", formWidgetClass,
+    appShell, NULL);
+  Widget label = XtVaCreateManagedWidget("Label", labelWidgetClass, form,
+    XtNlabel, labelText, XtNinternational, True, XtNfontSet, fontSet,
+#if WIDGETS == 2
+    XtNxftFont, NULL,
+    XtNencoding, XawTextEncodingMb,
+#endif
+    NULL);
+  Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
+    form, XtNfromVert, label, NULL);
+
+  XtAddCallback(exitButton, XtNcallback, exitCallback, NULL);
+
+  XtRealizeWidget(appShell);
+  XtAppMainLoop(appContext);
+  return EX_SOFTWARE;
+}

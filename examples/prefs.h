@@ -3,7 +3,10 @@
 #include "config.h"
 
 #ifndef favoriteCoreFont
-#define favoriteCoreFont "-*-helvetica-bold-r-normal-*-34-*-*-*-*-*-iso10646-1"
+// This classic font is missing a lot of characters
+#define favoriteCoreFont "-adobe-helvetica-bold-r-normal-*-34-*-*-*-*-*-iso10646-1"
+// This TTF font has more characters but is rendered poorly
+// #define favoriteCoreFont "-*-liberation sans-bold-r-normal-*-34-*-*-*-*-*-iso10646-1"
 #endif
 
 // If Libertinus isn't installed, you'll get some sans font
