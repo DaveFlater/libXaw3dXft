@@ -96,11 +96,13 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
 
     There is no way to assemble a complete, consistent font set using the
     fonts that my distro installed.  The four CJK encodings are provided only
-    by specialty fonts having a maximum size of 24 px.
+    by specialty fonts having a maximum size of 24 px.  The output is more
+    complete when Liberation Sans comes before Helvetica, but the missing
+    characters are then silently dropped instead of leaving empty squares.
   */
   #define fontList \
-    "-adobe-helvetica-bold-r-normal-*-34-*-*-*-*-*-*-*, "	\
-    "-misc-liberation sans-bold-r-normal-*-34-*-*-*-*-*-*-*, "  \
+    "-misc-liberation sans-medium-r-normal-*-34-*-*-*-*-*-*-*, "  \
+    "-adobe-helvetica-medium-r-normal-*-34-*-*-*-*-*-*-*, "	\
     "-*-*-*-*-*-*-24-*-*-*-*-*-*-*"
 
   // The xtDefaultFontSet fallback resource should populate the default font
@@ -144,7 +146,9 @@ int main ([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
     XtNlabel, labelText, XtNinternational, True, XtNfontSet, fontSet,
 #if WIDGETS == 2
     XtNxftFont, NULL,
-    XtNencoding, XawTextEncodingMb,
+    // For compatibility with Xaw, Xaw3dXft changes the default encoding to
+    // XawTextEncodingMb when the international resource is True.
+    // XtNencoding, XawTextEncodingMb,
 #endif
     NULL);
   Widget exitButton = XtVaCreateManagedWidget("Exit", commandWidgetClass,
