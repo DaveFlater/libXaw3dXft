@@ -477,11 +477,16 @@ static void CreateVScrollBar (TextWidget ctx) {
 
   if (ctx->text.vbar != NULL) return;
 
-  assert(ctx->text.sink);
+  // When the widget is initialized with XawtextScrollAlways, we get here
+  // before the sink is created.  The bogus scrollIncrement value is fixed in
+  // AsciiText's initialize procedure.
+  Dimension fontHeight = 12;
+  if (ctx->text.sink)
+    fontHeight = XawTextSinkMaxHeight(ctx->text.sink, 1);
   Arg args[3] = {
     {XtNorientation, XtorientVertical},
     {XtNmouseWheel, ctx->text.mouseWheel},
-    {XtNscrollIncrement, XawTextSinkMaxHeight(ctx->text.sink, 1)}
+    {XtNscrollIncrement, fontHeight}
   };
   ctx->text.vbar = vbar =
     XtCreateWidget("vScrollbar", scrollbarWidgetClass, (Widget)ctx, args, 3);
@@ -498,7 +503,7 @@ static void CreateVScrollBar (TextWidget ctx) {
     ctx->text.margins.right += ScrollbarWidth(vbar);
     const int clearwidth = (int)ScrollbarWidth(vbar) +
                            (int)ctx->text.res_margins.right;
-    if (clearwidth > 0 && ctx->core.height > VMargins(ctx))
+    if (clearwidth > 0 && ctx->core.height > VMargins(ctx) && ctx->text.sink)
       SinkClearToBG(ctx->text.sink,
 	(Position)ctx->core.width - ctx->text.margins.right,
 	ctx->text.margins.top, clearwidth,
@@ -538,7 +543,7 @@ static void DestroyVScrollBar (TextWidget ctx) {
   if (ctx->text.useright) {
     const int clearwidth = (int)ScrollbarWidth(vbar) +
                            (int)ctx->text.res_margins.right;
-    if (clearwidth > 0 && ctx->core.height > VMargins(ctx))
+    if (clearwidth > 0 && ctx->core.height > VMargins(ctx) && ctx->text.sink)
       SinkClearToBG(ctx->text.sink,
 	(Position)ctx->core.width - ctx->text.margins.right,
 	ctx->text.margins.top, clearwidth,
@@ -547,7 +552,7 @@ static void DestroyVScrollBar (TextWidget ctx) {
   } else {
     const int clearwidth = (int)ScrollbarWidth(vbar) +
                            (int)ctx->text.res_margins.left;
-    if (clearwidth > 0 && ctx->core.height > VMargins(ctx))
+    if (clearwidth > 0 && ctx->core.height > VMargins(ctx) && ctx->text.sink)
       SinkClearToBG(ctx->text.sink,
 	ctx->text.margins.left - clearwidth,
 	ctx->text.margins.top, clearwidth,
@@ -616,7 +621,7 @@ DestroyHScrollBar(TextWidget ctx)
                           ctx->text.margins.bottom;
   const int clearheight = (int)ScrollbarHeight(hbar) +
 		 	  (int)ctx->text.res_margins.bottom;
-  if (clearheight > 0 && ctx->core.width > HMargins(ctx))
+  if (clearheight > 0 && ctx->core.width > HMargins(ctx) && ctx->text.sink)
     SinkClearToBG(ctx->text.sink, clearx, cleary, ScrollbarWidth(hbar),
       clearheight);
 

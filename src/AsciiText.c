@@ -178,8 +178,13 @@ Cardinal *num_args) {
 
   // So now we do this, after creating the sink.  It defaults to fontHeight
   // plus vertical margins.
+  const Dimension fontHeight = XawTextSinkMaxHeight((Widget)sink, 1);
   if (w->core.height == DEFAULT_TEXT_HEIGHT)
-    w->core.height = VMargins(w) + XawTextSinkMaxHeight((Widget)sink, 1);
+    w->core.height = VMargins(w) + fontHeight;
+
+  // Similar catch-22 with the vbar.
+  if (w->text.vbar)
+    XtVaSetValues(w->text.vbar, XtNscrollIncrement, fontHeight, NULL);
 
   // Initialize tab stops to multiples of 8.
   int tabs[TAB_COUNT], tab;

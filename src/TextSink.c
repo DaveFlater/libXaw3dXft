@@ -364,8 +364,8 @@ static void ClassPartInitialize (WidgetClass wc) {
  *
  */
 
-static void Initialize (Widget request, Widget new, ArgList args, Cardinal *num_args)
-{
+static void Initialize (Widget request, Widget new, ArgList args,
+Cardinal *num_args) {
   TextSinkObject sink = (TextSinkObject)new;
   Display *display = XtDisplayOfObject(new);
 
