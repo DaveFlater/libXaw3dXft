@@ -662,10 +662,6 @@ Initialize(Widget request, Widget new, ArgList args, Cardinal *num_args)
   ctx->text.updateFrom = (XawTextPosition *) XtMalloc((unsigned) ONE);
   ctx->text.updateTo = (XawTextPosition *) XtMalloc((unsigned) ONE);
   ctx->text.numranges = ctx->text.maxranges = 0;
-  // text.gc is used only for scrolling with XCopyArea.  The default value of
-  // graphics_exposures = True is what we want, and the default GC will
-  // suffice.
-  ctx->text.gc = DefaultGCOfScreen(XtScreen(ctx));
   ctx->text.hasfocus = FALSE;
   ctx->text.update_disabled = FALSE;
   ctx->text.old_insert = -1;
@@ -674,6 +670,11 @@ Initialize(Widget request, Widget new, ArgList args, Cardinal *num_args)
   ctx->text.copy_area_offsets = NULL;
   ctx->text.salt2 = NULL;
   ctx->text.from_left = -1;
+
+  // DefaultGCOfScreen produces BadMatch when a non-default visual is used.
+  XGCValues values;
+  values.graphics_exposures = True;
+  ctx->text.CopyGC = XtGetGC(new, GCGraphicsExposures, &values);
 
   if (ctx->core.height == DEFAULT_TEXT_HEIGHT) {
     ctx->core.height = VMargins(ctx);
@@ -1265,7 +1266,7 @@ void _XawTextVScroll (TextWidget ctx, int n) {
       DisplayTextWindow((Widget)ctx);
     else {
       // Move old stuff up
-      XCopyArea(XtDisplay(ctx), XtWindow(ctx), XtWindow(ctx), ctx->text.gc,
+      XCopyArea(XtDisplay(ctx), XtWindow(ctx), XtWindow(ctx), ctx->text.CopyGC,
 	ctx->text.margins.left, y,                       // src x and y
 	scrollWidth,                                     // width
 	coreheight - ctx->text.margins.bottom - y,       // height
@@ -1302,7 +1303,7 @@ void _XawTextVScroll (TextWidget ctx, int n) {
 
     if (updateTo == old_top && !haveBgPixmap) { // If the old top line was found
       // Move old stuff down
-      XCopyArea(XtDisplay(ctx), XtWindow(ctx), XtWindow(ctx), ctx->text.gc,
+      XCopyArea(XtDisplay(ctx), XtWindow(ctx), XtWindow(ctx), ctx->text.CopyGC,
 	ctx->text.margins.left, ctx->text.margins.top,  // src x and y
 	scrollWidth,                                    // width
 	coreheight - ctx->text.margins.bottom - y,      // height
@@ -1359,7 +1360,7 @@ static void HScroll (Widget w, XtPointer closure, XtPointer callData) {
       rect.x = ctx->core.width - ctx->text.margins.right - pixels;
       rect.width = pixels;
       // Move old stuff left
-      XCopyArea(XtDisplay(w), XtWindow(w), XtWindow(w), ctx->text.gc,
+      XCopyArea(XtDisplay(w), XtWindow(w), XtWindow(w), ctx->text.CopyGC,
 	ctx->text.margins.left + pixels, ctx->text.margins.top, // src x and y
 	ctx->core.width - HMargins(ctx) - pixels,               // width
 	ctx->core.height - VMargins(ctx),                       // height
@@ -1372,7 +1373,7 @@ static void HScroll (Widget w, XtPointer closure, XtPointer callData) {
       rect.x = ctx->text.margins.left;
       rect.width = -pixels;
       // Move old stuff right
-      XCopyArea(XtDisplay(w), XtWindow(w), XtWindow(w), ctx->text.gc,
+      XCopyArea(XtDisplay(w), XtWindow(w), XtWindow(w), ctx->text.CopyGC,
 	ctx->text.margins.left, ctx->text.margins.top,           // src x and y
 	ctx->core.width - HMargins(ctx) + pixels,                // width
 	ctx->core.height - VMargins(ctx),                        // height
@@ -2955,6 +2956,7 @@ static void TextDestroy (Widget w) {
   XtFree((char *)ctx->text.search);
   XtFree((char *)ctx->text.updateFrom);
   XtFree((char *)ctx->text.updateTo);
+  XtReleaseGC(w, ctx->text.CopyGC);
 }
 
 /*

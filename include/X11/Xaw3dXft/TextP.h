@@ -210,7 +210,7 @@ typedef struct _TextPart {
     int		    numranges;	    /* How many update ranges there are. */
     int		    maxranges;	    /* How many ranges we have space for */
     XawTextPosition  lastPos;	    /* Last position of source. */
-    GC              gc;
+    GC              CopyGC;         // Used for XCopyArea
     Boolean	    showposition;   /* True if we need to show the position. */
     Boolean         hasfocus;       /* TRUE if we currently have input focus.*/
     Boolean	    update_disabled; /* TRUE if display updating turned off */
