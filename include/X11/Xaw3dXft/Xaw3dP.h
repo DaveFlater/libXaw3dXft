@@ -26,6 +26,8 @@ RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
 CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 *********************************************************************/
+// Copyright © 2026 David Flater
+// X11 license (as per the historical licenses that the package inherits)
 
 #ifndef _Xaw3dP_h
 #define _Xaw3dP_h
@@ -50,14 +52,14 @@ CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #define XtBorderWidth(w)    (((RectObj)w)->rectangle.border_width)
 #endif
 
+// Shared by ThreeD and SmeThreeD:  create pixmaps for stippled shadows.
+// This should be called only if the ShouldStipple condition is true.
 static_assert(Got_XAW_defines);
+extern void Xaw3dAllocShadowPixmaps (Widget w, Pixel bg, Pixel black,
+Pixel white,
 #ifdef XAW_GRAY_BLKWHT_STIPPLES
-_XFUNCPROTOBEGIN
-// p is unused by this function; it is used only by the macro below.
-extern unsigned long grayPixel (unsigned long p, Display *dpy, Screen *scn);
-_XFUNCPROTOEND
-#else
-#define grayPixel(p, dpy, scn)	(p)
+Pixel gray,
 #endif
+Cardinal depth, Pixmap *topPixmap, Pixmap *bottomPixmap);
 
 #endif	/* _Xaw3dP_h */

@@ -54,6 +54,7 @@ SOFTWARE.
 #ifndef _ScrollbarP_h
 #define _ScrollbarP_h
 
+#include <assert.h>
 #include <X11/Xaw3dXft/Scrollbar.h>
 #include <X11/Xaw3dXft/ThreeDP.h>
 

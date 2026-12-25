@@ -27,8 +27,10 @@ SOFTWARE.
 #ifndef _XawSmeThreeDP_h
 #define _XawSmeThreeDP_h
 
+#include <assert.h>
 #include <X11/Xaw3dXft/SmeThreeD.h>
 #include <X11/Xaw3dXft/SmeP.h>
+static_assert(Got_XAW_defines);
 
 typedef struct {
     /* resources */
@@ -48,6 +50,10 @@ typedef struct {
     /* private */
     int             visual_class;
     Cardinal        depth;
+    Pixel           black, white;
+#ifdef XAW_GRAY_BLKWHT_STIPPLES
+    Pixel           gray;
+#endif
   } SmeThreeDPart;
 
 /* Full instance record declaration */

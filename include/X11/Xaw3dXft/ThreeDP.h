@@ -27,8 +27,10 @@ SOFTWARE.
 #ifndef _ThreeDP_h
 #define _ThreeDP_h
 
+#include <assert.h>
 #include <X11/Xaw3dXft/ThreeD.h>
 #include <X11/Xaw3dXft/SimpleP.h>
+static_assert(Got_XAW_defines);
 
 typedef struct {
     /* resources */
@@ -47,6 +49,10 @@ typedef struct {
 
     /* private */
     int         visual_class;
+    Pixel       black, white;
+#ifdef XAW_GRAY_BLKWHT_STIPPLES
+    Pixel       gray;
+#endif
   } ThreeDPart;
 
 /* Full instance record declaration */

@@ -40,6 +40,7 @@ SOFTWARE.
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
+#include <assert.h>
 #include <X11/Xaw3dXft/Xaw3dXftP.h>
 
 // Make sure we got the right header file.
