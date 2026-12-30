@@ -74,7 +74,7 @@ X11 license (as per the historical licenses that the package inherits)
 #define XtCRadioData "RadioData"
 #define XtCRadioGroup "RadioGroup"
 #define XtCRelief "Relief"
-#define XtCReportCallback "reportCallback"
+#define XtCReportCallback "ReportCallback"
 #define XtCRightBitmap "RightBitmap"
 #define XtCRightWhitespace "RightWhitespace"
 #define XtCRowHeight "RowHeight"
