@@ -69,6 +69,7 @@ X11 license (as per the historical licenses that the package inherits)
 #include <X11/Xaw3dXft/AsciiText.h>
 #include <X11/Xaw3dXft/Cardinals.h>
 #include <X11/Xaw3dXft/Command.h>
+#include <X11/Xaw3dXft/CommonP.h>
 #include <X11/Xaw3dXft/Encoding.h>
 #include <X11/Xaw3dXft/Form.h>
 #include <X11/Xaw3dXft/TextP.h>
@@ -1303,6 +1304,12 @@ CreateDialog(Widget parent, String ptr, String name,
   XtSetArg(args[num_args++], XtNgeometry, NULL);
   XtSetArg(args[num_args++], XtNallowShellResize, TRUE);
   XtSetArg(args[num_args++], XtNtransientFor, (void *)(GetShell(parent)));
+
+  // Popup shell inherits depth and colormap from parent but not the visual
+  // that they pertain to.
+  Visual *visual;
+  Xaw3dXftGetVisualInfo(parent, &visual, NULL, NULL);
+  XtSetArg(args[num_args++], XtNvisual, visual);
 
   popup = XtCreatePopupShell(name, transientShellWidgetClass,
 			     parent, args, num_args);
