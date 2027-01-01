@@ -634,10 +634,10 @@ contrast values range from 0 to 100.
 The userData resource may be used by applications to store
 application-specific data on a widget.  It is not touched by Xaw3dXft code.
 
-XtRelief is an enum {XtReliefNone, XtReliefRaised, XtReliefSunken,
-XtReliefRidge, and XtReliefGroove} defined in ThreeD.h.  The Scrollbar,
-SimpleMenu, and Viewport widgets ignore this resource and display only raised
-or sunken shadows.
+The relief resource specifies the relief style of the shadows.  XtRelief is
+an enum {XtReliefNone, XtReliefRaised, XtReliefSunken, XtReliefRidge, and
+XtReliefGroove} defined in ThreeD.h.  The Scrollbar, SimpleMenu, and Viewport
+widgets ignore this resource and display only raised or sunken shadows.
 
 
 ## <a name="alterations"></a>Alterations to Athena Widgets classes
