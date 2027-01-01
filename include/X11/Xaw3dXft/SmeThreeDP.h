@@ -54,6 +54,7 @@ typedef struct {
 #ifdef XAW_GRAY_BLKWHT_STIPPLES
     Pixel           gray;
 #endif
+    Boolean         alloced_shadow_pixels;
   } SmeThreeDPart;
 
 /* Full instance record declaration */

@@ -563,13 +563,30 @@ bottomShadowContrast | BottomShadowContrast | Int       | 40
 userData             | UserData             | XtPointer | NULL
 beNiceToColormap     | BeNiceToColormap     | Boolean   | True
 
-The 3D shadows on an SmeThreeD object appear only when the mouse is over it.
+The 3D shadows on an SmeThreeD object appear only when the mouse is over it
+and only if the SmeBSB.highlightStyle resource is set to MenuHighlightShadow.
 The outer shadow that is always present belongs to the menu.
 
-Like ThreeD, SmeThreeD has undeclared resources topShadowPixmap and
-bottomShadowPixmap that appear to be intended for internal use only.
+3D shadows can be drawn either as solid colors or as a stippled pattern.
+SmeThreeD decides which way to do it as follows:
 
-Further details of SmeThreeD are the same as for ThreeD.
+1. If the visual depth is greater than 8 bits and the visual has an immutable
+   colormap (i.e., the visual class is TrueColor, StaticColor, or
+   StaticGray), always use solid colors.  (This condition was added in
+   Xaw3dXft version 2.)
+2. If the visual depth is 1 bit (monochrome, 2-color black and white), always
+   stipple.
+3. Otherwise, stipple if and only if the beNiceToColormap resource is true.
+
+If the application provides different colors via the topShadowPixel and
+bottomShadowPixel resources, those are used for solid shadows.  Otherwise,
+the colors for solid shadows are calculated as a function of
+topShadowContrast, bottomShadowContrast, and the background color.  The
+contrast values range from 0 to 100.
+
+The userData resource may be used by applications to store
+application-specific data on a widget.  It is not touched by Xaw3dXft code.
+
 
 ### <a name="threed"></a>ThreeD
 
@@ -608,16 +625,19 @@ ThreeD decides which way to do it as follows:
    stipple.
 3. Otherwise, stipple if and only if the beNiceToColormap resource is true.
 
+If the application provides different colors via the topShadowPixel and
+bottomShadowPixel resources, those are used for solid shadows.  Otherwise,
+the colors for solid shadows are calculated as a function of
+topShadowContrast, bottomShadowContrast, and the background color.  The
+contrast values range from 0 to 100.
+
 The userData resource may be used by applications to store
 application-specific data on a widget.  It is not touched by Xaw3dXft code.
 
 XtRelief is an enum {XtReliefNone, XtReliefRaised, XtReliefSunken,
-XtReliefRidge, and XtReliefGroove} defined in ThreeD.h.  The SimpleMenu,
-Scrollbar, and Viewport widgets ignore this resource and display only raised
+XtReliefRidge, and XtReliefGroove} defined in ThreeD.h.  The Scrollbar,
+SimpleMenu, and Viewport widgets ignore this resource and display only raised
 or sunken shadows.
-
-The undeclared resources topShadowPixmap and bottomShadowPixmap appear to be
-intended for internal use only.
 
 
 ## <a name="alterations"></a>Alterations to Athena Widgets classes

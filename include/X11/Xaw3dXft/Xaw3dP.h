@@ -56,10 +56,19 @@ CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 // This should be called only if the ShouldStipple condition is true.
 static_assert(Got_XAW_defines);
 extern void Xaw3dAllocShadowPixmaps (Widget w, Pixel bg, Pixel black,
-Pixel white,
+  Pixel white,
 #ifdef XAW_GRAY_BLKWHT_STIPPLES
-Pixel gray,
+  Pixel gray,
 #endif
-Cardinal depth, Pixmap *topPixmap, Pixmap *bottomPixmap);
+  Cardinal depth, Pixmap *topPixmap, Pixmap *bottomPixmap);
+
+// Shared by ThreeD and SmeThreeD:  allocate colors for shadows.  If
+// alloced_shadow_pixels is True incoming, the two colors incoming will be
+// freed before the new ones are allocated.
+// This should be called only if the ShouldStipple condition is false.
+extern void Xaw3dAllocShadowPixels (Widget w, Pixel bg, Pixel black,
+  Pixel white, Colormap cmap, int top_shadow_contrast, int bot_shadow_contrast,
+  Boolean *alloced_shadow_pixels, Pixel *top_shadow_pixel,
+  Pixel *bot_shadow_pixel);
 
 #endif	/* _Xaw3dP_h */

@@ -159,131 +159,6 @@ WidgetClass threeDWidgetClass = (WidgetClass) &threeDClassRec;
   (VisualDepth(tdw) <= 8 || VisualClass(tdw) & 1) && \
   (VisualDepth(tdw) == 1 || BeNice(tdw)))
 
-static void
-AllocTopShadowGC (Widget w)
-{
-    ThreeDWidget	tdw = (ThreeDWidget) w;
-    XtGCMask		valuemask;
-    XGCValues		myXGCV;
-    myXGCV.graphics_exposures = False;
-
-    if (ShouldStipple(tdw)) {
-	valuemask = GCTile | GCFillStyle | GCGraphicsExposures;
-	myXGCV.tile = tdw->threeD.top_shadow_pxmap;
-	myXGCV.fill_style = FillTiled;
-    } else {
-	valuemask = GCForeground | GCGraphicsExposures;
-	myXGCV.foreground = tdw->threeD.top_shadow_pixel;
-    }
-    tdw->threeD.top_shadow_GC = XtGetGC(w, valuemask, &myXGCV);
-}
-
-static void
-AllocBotShadowGC (Widget w)
-{
-    ThreeDWidget	tdw = (ThreeDWidget) w;
-    XtGCMask		valuemask;
-    XGCValues		myXGCV;
-    myXGCV.graphics_exposures = False;
-
-    if (ShouldStipple(tdw)) {
-	valuemask = GCTile | GCFillStyle | GCGraphicsExposures;
-	myXGCV.tile = tdw->threeD.bot_shadow_pxmap;
-	myXGCV.fill_style = FillTiled;
-    } else {
-	valuemask = GCForeground | GCGraphicsExposures;
-	myXGCV.foreground = tdw->threeD.bot_shadow_pixel;
-    }
-    tdw->threeD.bot_shadow_GC = XtGetGC(w, valuemask, &myXGCV);
-}
-
-void
-Xaw3dComputeTopShadowRGB (Widget new, XColor *xcol_out)
-{
-    if (XtIsSubclass (new, threeDWidgetClass)) {
-	ThreeDWidget tdw = (ThreeDWidget) new;
-	XColor get_c;
-	double contrast;
-	Display *dpy = XtDisplay (new);
-	Screen *scn = XtScreen (new);
-	Colormap cmap = new->core.colormap;
-
-	get_c.pixel = tdw->core.background_pixel;
-	if (get_c.pixel == WhitePixelOfScreen (scn) ||
-	    get_c.pixel == BlackPixelOfScreen (scn)) {
-	    contrast = (100 - tdw->threeD.top_shadow_contrast) / 100.0;
-	    xcol_out->red   = contrast * 65535.0;
-	    xcol_out->green = contrast * 65535.0;
-	    xcol_out->blue  = contrast * 65535.0;
-	} else {
-	    contrast = 1.0 + tdw->threeD.top_shadow_contrast / 100.0;
-	    XQueryColor (dpy, cmap, &get_c);
-#define MIN(x,y) (unsigned short) (x < y) ? x : y
-	    xcol_out->red   = MIN (65535, (int) (contrast * (double) get_c.red));
-	    xcol_out->green = MIN (65535, (int) (contrast * (double) get_c.green));
-	    xcol_out->blue  = MIN (65535, (int) (contrast * (double) get_c.blue));
-#undef MIN
-	}
-    } else
-	xcol_out->red = xcol_out->green = xcol_out->blue = 0;
-}
-
-static void
-AllocTopShadowPixel (Widget new)
-{
-    XColor set_c;
-    ThreeDWidget tdw = (ThreeDWidget) new;
-    Display *dpy = XtDisplay (new);
-    Colormap cmap = new->core.colormap;
-
-    Xaw3dComputeTopShadowRGB (new, &set_c);
-    (void) XAllocColor (dpy, cmap, &set_c);
-    tdw->threeD.top_shadow_pixel = set_c.pixel;
-}
-
-void
-Xaw3dComputeBottomShadowRGB (Widget new, XColor *xcol_out)
-{
-    if (XtIsSubclass (new, threeDWidgetClass)) {
-	ThreeDWidget tdw = (ThreeDWidget) new;
-	XColor get_c;
-	double contrast;
-	Display *dpy = XtDisplay (new);
-	Screen *scn = XtScreen (new);
-	Colormap cmap = new->core.colormap;
-
-	get_c.pixel = tdw->core.background_pixel;
-	if (get_c.pixel == WhitePixelOfScreen (scn) ||
-	    get_c.pixel == BlackPixelOfScreen (scn)) {
-	    contrast = tdw->threeD.bot_shadow_contrast / 100.0;
-	    xcol_out->red   = contrast * 65535.0;
-	    xcol_out->green = contrast * 65535.0;
-	    xcol_out->blue  = contrast * 65535.0;
-	} else {
-	    XQueryColor (dpy, cmap, &get_c);
-	    contrast = (100 - tdw->threeD.bot_shadow_contrast) / 100.0;
-	    xcol_out->red   = contrast * get_c.red;
-	    xcol_out->green = contrast * get_c.green;
-	    xcol_out->blue  = contrast * get_c.blue;
-	}
-    } else
-	xcol_out->red = xcol_out->green = xcol_out->blue = 0;
-}
-
-static void
-AllocBotShadowPixel (Widget new)
-{
-    XColor set_c;
-    ThreeDWidget tdw = (ThreeDWidget) new;
-    Display *dpy = XtDisplay (new);
-    Colormap cmap = new->core.colormap;
-
-    Xaw3dComputeBottomShadowRGB (new, &set_c);
-    (void) XAllocColor (dpy, cmap, &set_c);
-    tdw->threeD.bot_shadow_pixel = set_c.pixel;
-}
-
-
 static XrmQuark	XtQReliefNone, XtQReliefRaised, XtQReliefSunken,
 		XtQReliefRidge, XtQReliefGroove;
 
@@ -341,11 +216,7 @@ ClassInitialize(void)
                    (XtConvertArgList)NULL, 0 );
 }
 
-
-static void
-ClassPartInitialize (WidgetClass wc)
-
-{
+static void ClassPartInitialize (WidgetClass wc) {
     ThreeDClassRec *tdwc = (ThreeDClassRec*) wc;
     ThreeDClassRec *super = (ThreeDClassRec*) tdwc->core_class.superclass;
 
@@ -353,6 +224,31 @@ ClassPartInitialize (WidgetClass wc)
 	tdwc->threeD_class.shadowdraw = super->threeD_class.shadowdraw;
 }
 
+static void get_or_change_GCs (ThreeDWidget tdw) {
+  if (tdw->threeD.top_shadow_GC)
+    XtReleaseGC((Widget)tdw, tdw->threeD.top_shadow_GC);
+  if (tdw->threeD.bot_shadow_GC)
+    XtReleaseGC((Widget)tdw, tdw->threeD.bot_shadow_GC);
+
+  XtGCMask mask;
+  XGCValues v;
+  v.graphics_exposures = False;
+
+  if (ShouldStipple(tdw)) {
+    mask = GCTile | GCFillStyle | GCGraphicsExposures;
+    v.tile = tdw->threeD.top_shadow_pxmap;
+    v.fill_style = FillTiled;
+  } else {
+    mask = GCForeground | GCGraphicsExposures;
+    v.foreground = tdw->threeD.top_shadow_pixel;
+  }
+  tdw->threeD.top_shadow_GC = XtGetGC((Widget)tdw, mask, &v);
+  if (ShouldStipple(tdw))
+    v.tile = tdw->threeD.bot_shadow_pxmap;
+  else
+    v.foreground = tdw->threeD.bot_shadow_pixel;
+  tdw->threeD.bot_shadow_GC = XtGetGC((Widget)tdw, mask, &v);
+}
 
 static_assert(Got_XAW_defines);
 static void Initialize (Widget request, Widget new, ArgList args,
@@ -362,6 +258,9 @@ Cardinal *num_args) {
   Xaw3dXftGetVisualInfo(new, NULL, &VisualClass(tdw), NULL);
   Display *display = XtDisplay(new);
   Colormap cmap = new->core.colormap;
+  tdw->threeD.alloced_shadow_pixels = False;
+  tdw->threeD.top_shadow_pxmap = tdw->threeD.bot_shadow_pxmap = None;
+  tdw->threeD.top_shadow_GC = tdw->threeD.bot_shadow_GC = NULL;
 
   // BlackPixelOfScreen and WhitePixelOfScreen are valid only for the default
   // colormap.
@@ -386,21 +285,14 @@ Cardinal *num_args) {
 #endif
       VisualDepth(tdw), &tdw->threeD.top_shadow_pxmap,
       &tdw->threeD.bot_shadow_pxmap);
-  else {
-    if (tdw->threeD.top_shadow_pixel == tdw->threeD.bot_shadow_pixel) {
-      /*
-	Eeek.  We're probably going to XQueryColor() twice
-	for each widget.  Necessary because you can set the
-	top and bottom shadows independent of each other in
-	SetValues.  Some caching would certainly help...
-      */
-      AllocTopShadowPixel (new);
-      AllocBotShadowPixel (new);
-    }
-    tdw->threeD.top_shadow_pxmap = tdw->threeD.bot_shadow_pxmap = (Pixmap) 0;
-  }
-  AllocTopShadowGC (new);
-  AllocBotShadowGC (new);
+  else if (tdw->threeD.top_shadow_pixel == tdw->threeD.bot_shadow_pixel)
+    Xaw3dAllocShadowPixels(new, BgPixel(tdw), tdw->threeD.black,
+      tdw->threeD.white, ColormapOf(tdw), tdw->threeD.top_shadow_contrast,
+      tdw->threeD.bot_shadow_contrast, &tdw->threeD.alloced_shadow_pixels,
+      &tdw->threeD.top_shadow_pixel, &tdw->threeD.bot_shadow_pixel);
+  // Else we use the pixels that we were given.
+
+  get_or_change_GCs(tdw);
 }
 
 static void
@@ -419,116 +311,153 @@ static void Destroy (Widget w) {
   ThreeDWidget tdw = (ThreeDWidget)w;
   Display *display = XtDisplay(w);
   Colormap cmap = ColormapOf(tdw);
-  XtReleaseGC(w, tdw->threeD.top_shadow_GC);
-  XtReleaseGC(w, tdw->threeD.bot_shadow_GC);
+  if (tdw->threeD.top_shadow_GC)
+    XtReleaseGC(w, tdw->threeD.top_shadow_GC);
+  if (tdw->threeD.bot_shadow_GC)
+    XtReleaseGC(w, tdw->threeD.bot_shadow_GC);
   if (tdw->threeD.top_shadow_pxmap)
-    XFreePixmap(display, tdw->threeD.top_shadow_pxmap);
+    (void)XFreePixmap(display, tdw->threeD.top_shadow_pxmap);
   if (tdw->threeD.bot_shadow_pxmap)
-    XFreePixmap(display, tdw->threeD.bot_shadow_pxmap);
+    (void)XFreePixmap(display, tdw->threeD.bot_shadow_pxmap);
+
+  Pixel pixels[5];
+  uint8_t numPixels = 0;
+  pixels[numPixels++] = tdw->threeD.black;
+  pixels[numPixels++] = tdw->threeD.white;
 #ifdef XAW_GRAY_BLKWHT_STIPPLES
-  Pixel pixels[3] = {tdw->threeD.black, tdw->threeD.white, tdw->threeD.gray};
-  XFreeColors(display, cmap, pixels, 3, 0);
-#else
-  Pixel pixels[2] = {tdw->threeD.black, tdw->threeD.white};
-  XFreeColors(display, cmap, pixels, 2, 0);
+  pixels[numPixels++] = tdw->threeD.gray;
 #endif
+  if (tdw->threeD.alloced_shadow_pixels) {
+    pixels[numPixels++] = tdw->threeD.top_shadow_pixel;
+    pixels[numPixels++] = tdw->threeD.bot_shadow_pixel;
+  }
+  (void)XFreeColors(display, cmap, pixels, numPixels, 0);
 }
 
-static void
-Redisplay (Widget w, XEvent *event, Region region)
-{
+static void Redisplay (Widget w, XEvent *event, Region region) {
     ThreeDWidget tdw = (ThreeDWidget) w;
-
     _Xaw3dDrawShadows (w, event, region, tdw->threeD.relief, True);
 }
 
 static Boolean SetValues (Widget gcurrent, Widget grequest, Widget gnew,
 ArgList args, Cardinal *num_args) {
-    ThreeDWidget current = (ThreeDWidget) gcurrent;
-    ThreeDWidget new = (ThreeDWidget) gnew;
-    Boolean redisplay = FALSE;
-    Boolean alloc_top_pixel = FALSE;
-    Boolean alloc_bot_pixel = FALSE;
-    Boolean alloc_pixmaps = FALSE;
+  ThreeDWidget current = (ThreeDWidget)gcurrent;
+  ThreeDWidget new = (ThreeDWidget)gnew;
+  Boolean redisplay = False;
 
-    // This makes no sense.  Provisionally disabled to see if anything
-    // breaks.
-    #if 0
-    (*threeDWidgetClass->core_class.superclass->core_class.set_values)
-	(gcurrent, grequest, gnew, NULL, 0);
-    #endif
+  // This makes no sense.  Xt calls the set_values procedures for the object
+  // in superclass-to-subclass order.  We should not be looping back to a
+  // superclass recursively.  Similar code in Realize was explained as a
+  // workaround for XtInheritRealize not working.  Provisionally disabled to
+  // see if anything breaks.
+  #if 0
+  (*threeDWidgetClass->core_class.superclass->core_class.set_values)
+    (gcurrent, grequest, gnew, NULL, 0);
+  #endif
 
-    assert(VisualClass(new) == VisualClass(current));
-    assert(VisualDepth(new) == VisualDepth(current));
-    const Boolean ShouldStippleNew = ShouldStipple(new),
-              ShouldStippleCurrent = ShouldStipple(current);
+  assert(VisualClass(new) == VisualClass(current));
+  assert(VisualDepth(new) == VisualDepth(current));
+  Display *display = XtDisplay(gnew);
+  Colormap cmap = ColormapOf(new);
+  const Boolean ShouldStippleNew = ShouldStipple(new),
+            ShouldStippleCurrent = ShouldStipple(current);
 
-    if (new->threeD.relief != current->threeD.relief)
-	redisplay = TRUE;
-    if (new->threeD.shadow_width != current->threeD.shadow_width)
-	redisplay = TRUE;
-    if (ShouldStippleNew != ShouldStippleCurrent) {
-        if (ShouldStippleNew) {
-	    alloc_pixmaps = TRUE;
-	} else {
-	    alloc_top_pixel = TRUE;
-	    alloc_bot_pixel = TRUE;
-	}
-	redisplay = TRUE;
+  // Every reason to redisplay other than shadow pixmaps and pixels
+  if (new->threeD.relief != current->threeD.relief)
+    redisplay = True;
+  if (new->threeD.shadow_width != current->threeD.shadow_width)
+    redisplay = True;
+
+  // Ridiculously long decision tree for the shadow pixmaps and pixels.
+  Boolean allocPixmaps = False, allocPixels = False, changeGCs = False;
+  if (ShouldStippleNew) {
+    if (ShouldStippleCurrent) {
+      if (BgPixel(new) != BgPixel(current)) {
+	// Both old and new are stippling, but the background color changed.
+	if (current->threeD.top_shadow_pxmap)
+	  (void)XFreePixmap(display, current->threeD.top_shadow_pxmap);
+	if (current->threeD.bot_shadow_pxmap)
+	  (void)XFreePixmap(display, current->threeD.bot_shadow_pxmap);
+	allocPixmaps = True;
+      }
+    } else { // !ShouldStippleCurrent && ShouldStippleNew
+      // Changing from pixels to pixmaps
+      if (current->threeD.alloced_shadow_pixels) {
+        Pixel pixels[2] = {current->threeD.top_shadow_pixel,
+			   current->threeD.bot_shadow_pixel};
+        (void)XFreeColors(display, cmap, pixels, 2, 0);
+	new->threeD.alloced_shadow_pixels = False;
+	// We need to get rid of the freed pixels, but we don't have an
+	// official XtDefaultForeground pixel, and they might have set the
+	// values of the pixels too.
+	if (new->threeD.top_shadow_pixel == current->threeD.top_shadow_pixel)
+	  new->threeD.top_shadow_pixel = new->threeD.black;
+	if (new->threeD.bot_shadow_pixel == current->threeD.bot_shadow_pixel)
+	  new->threeD.bot_shadow_pixel = new->threeD.black;
+      }
+      allocPixmaps = True;
     }
-    if (!ShouldStippleNew &&
-	new->threeD.top_shadow_contrast != current->threeD.top_shadow_contrast)
-	alloc_top_pixel = TRUE;
-    if (!ShouldStippleNew &&
-	new->threeD.bot_shadow_contrast != current->threeD.bot_shadow_contrast)
-	alloc_bot_pixel = TRUE;
-    if (alloc_top_pixel)
-	AllocTopShadowPixel (gnew);
-    if (alloc_bot_pixel)
-	AllocBotShadowPixel (gnew);
-    if (alloc_pixmaps)
-      Xaw3dAllocShadowPixmaps(gnew, BgPixel(new), new->threeD.black,
-	new->threeD.white,
+  } else { // !ShouldStippleNew
+    if (ShouldStippleCurrent) { // ShouldStippleCurrent && !ShouldStippleNew
+      // Changing from pixmaps to pixels
+      if (current->threeD.top_shadow_pxmap)
+	(void)XFreePixmap(display, current->threeD.top_shadow_pxmap);
+      if (current->threeD.bot_shadow_pxmap)
+	(void)XFreePixmap(display, current->threeD.bot_shadow_pxmap);
+      new->threeD.top_shadow_pxmap = new->threeD.bot_shadow_pxmap = None;
+      if (new->threeD.top_shadow_pixel == new->threeD.bot_shadow_pixel)
+	allocPixels = True;
+      changeGCs = True;
+    } else { // !ShouldStippleCurrent && !ShouldStippleNew
+      if (new->threeD.top_shadow_pixel != current->threeD.top_shadow_pixel ||
+	  new->threeD.bot_shadow_pixel != current->threeD.bot_shadow_pixel) {
+	if (current->threeD.alloced_shadow_pixels) {
+	  // If they only changed one of them, we're stuck with leaking the
+	  // other colormap entry.
+	  if (new->threeD.top_shadow_pixel != current->threeD.top_shadow_pixel)
+	    (void)XFreeColors(display, cmap, &current->threeD.top_shadow_pixel,
+	      1, 0);
+	  if (new->threeD.bot_shadow_pixel != current->threeD.bot_shadow_pixel)
+	    (void)XFreeColors(display, cmap, &current->threeD.bot_shadow_pixel,
+	      1, 0);
+	  new->threeD.alloced_shadow_pixels = False;
+	}
+	if (new->threeD.top_shadow_pixel == new->threeD.bot_shadow_pixel)
+	  allocPixels = True;
+	changeGCs = True;
+      } else if (current->threeD.alloced_shadow_pixels && (
+                   BgPixel(new) != BgPixel(current) ||
+	           new->threeD.top_shadow_contrast !=
+		     current->threeD.top_shadow_contrast ||
+	           new->threeD.bot_shadow_contrast !=
+		     current->threeD.bot_shadow_contrast)) {
+	// Both old and new are using calculated shadow pixels, but the
+	// colors need to change.
+	allocPixels = True;
+      }
+    }
+  }
+
+  assert(!(allocPixmaps && allocPixels));
+  if (allocPixmaps)
+    Xaw3dAllocShadowPixmaps(gnew, BgPixel(new), new->threeD.black,
+      new->threeD.white,
 #ifdef XAW_GRAY_BLKWHT_STIPPLES
-	new->threeD.gray,
+      new->threeD.gray,
 #endif
-	VisualDepth(new), &new->threeD.top_shadow_pxmap,
-	&new->threeD.bot_shadow_pxmap);
-    if (!ShouldStippleNew &&
-	new->threeD.top_shadow_pixel != current->threeD.top_shadow_pixel)
-	alloc_top_pixel = TRUE;
-    if (!ShouldStippleNew &&
-	new->threeD.bot_shadow_pixel != current->threeD.bot_shadow_pixel)
-	alloc_bot_pixel = TRUE;
-    if (ShouldStippleNew) {
-	if (alloc_pixmaps) {
-	    XtReleaseGC (gcurrent, current->threeD.top_shadow_GC);
-	    XtReleaseGC (gcurrent, current->threeD.bot_shadow_GC);
-	    AllocTopShadowGC (gnew);
-	    AllocBotShadowGC (gnew);
-	    redisplay = True;
-	}
-    } else {
-	if (alloc_top_pixel) {
-	    if (new->threeD.top_shadow_pxmap) {
-		XFreePixmap (XtDisplay (gnew), new->threeD.top_shadow_pxmap);
-		new->threeD.top_shadow_pxmap = (Pixmap) NULL;
-	    }
-	    XtReleaseGC (gcurrent, current->threeD.top_shadow_GC);
-	    AllocTopShadowGC (gnew);
-	    redisplay = True;
-	}
-	if (alloc_bot_pixel) {
-	    if (new->threeD.bot_shadow_pxmap) {
-		XFreePixmap (XtDisplay (gnew), new->threeD.bot_shadow_pxmap);
-		new->threeD.bot_shadow_pxmap = (Pixmap) NULL;
-	    }
-	    XtReleaseGC (gcurrent, current->threeD.bot_shadow_GC);
-	    AllocBotShadowGC (gnew);
-	    redisplay = True;
-	}
-    }
-    return (redisplay);
+      VisualDepth(new), &new->threeD.top_shadow_pxmap,
+      &new->threeD.bot_shadow_pxmap);
+  else if (allocPixels)
+    Xaw3dAllocShadowPixels(gnew, BgPixel(new), new->threeD.black,
+      new->threeD.white, cmap, new->threeD.top_shadow_contrast,
+      new->threeD.bot_shadow_contrast, &new->threeD.alloced_shadow_pixels,
+      &new->threeD.top_shadow_pixel, &new->threeD.bot_shadow_pixel);
+  if (allocPixmaps || allocPixels || changeGCs) {
+    get_or_change_GCs(new);
+    redisplay = True;
+  }
+
+  return redisplay;
 }
 
 static void
