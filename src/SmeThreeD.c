@@ -42,16 +42,6 @@ SOFTWARE.
 
 /* Initialization of defaults */
 
-// That these are defined here instead of in the header is a sign that those
-// resources were intended for internal use only, but it does not prevent an
-// application from using them.
-#define XtNtopShadowPixmap "topShadowPixmap"
-#define XtCTopShadowPixmap "TopShadowPixmap"
-#define XtNbottomShadowPixmap "bottomShadowPixmap"
-#define XtCBottomShadowPixmap "BottomShadowPixmap"
-#define XtNshadowed "shadowed"
-#define XtCShadowed "Shadowed"
-
 #define offset(field) XtOffsetOf(SmeThreeDRec, field)
 
 static XtResource resources[] = {
@@ -61,10 +51,6 @@ static XtResource resources[] = {
 	offset(sme_threeD.top_shadow_pixel), XtRString, XtDefaultForeground},
     {XtNbottomShadowPixel, XtCBottomShadowPixel, XtRPixel, sizeof(Pixel),
 	offset(sme_threeD.bot_shadow_pixel), XtRString, XtDefaultForeground},
-    {XtNtopShadowPixmap, XtCTopShadowPixmap, XtRPixmap, sizeof(Pixmap),
-	offset(sme_threeD.top_shadow_pxmap), XtRImmediate, (XtPointer) NULL},
-    {XtNbottomShadowPixmap, XtCBottomShadowPixmap, XtRPixmap, sizeof(Pixmap),
-	offset(sme_threeD.bot_shadow_pxmap), XtRImmediate, (XtPointer) NULL},
     {XtNtopShadowContrast, XtCTopShadowContrast, XtRInt, sizeof(int),
 	offset(sme_threeD.top_shadow_contrast), XtRImmediate, (XtPointer) 20},
     {XtNbottomShadowContrast, XtCBottomShadowContrast, XtRInt, sizeof(int),
@@ -73,8 +59,6 @@ static XtResource resources[] = {
 	offset(sme_threeD.user_data), XtRPointer, (XtPointer) NULL},
     {XtNbeNiceToColormap, XtCBeNiceToColormap, XtRBoolean, sizeof(Boolean),
 	offset(sme_threeD.be_nice_to_cmap), XtRImmediate, (XtPointer) True},
-    {XtNshadowed, XtCShadowed, XtRBoolean, sizeof(Boolean),
-	offset(sme_threeD.shadowed), XtRImmediate, (XtPointer) False},
     {XtNborderWidth, XtCBorderWidth, XtRDimension, sizeof(Dimension),
 	XtOffsetOf(RectObjRec,rectangle.border_width), XtRImmediate,
 	(XtPointer)0}
@@ -200,7 +184,7 @@ Cardinal *num_args) {
   Xaw3dXftGetVisualInfo(new, NULL, &VisualClass(w), &VisualDepth(w));
   Display *display = XtDisplayOfObject(new);
   Colormap cmap = ColormapOf(w);
-  w->sme_threeD.alloced_shadow_pixels = False;
+  w->sme_threeD.alloced_shadow_pixels = w->sme_threeD.shadowed = False;
   w->sme_threeD.top_shadow_pxmap = w->sme_threeD.bot_shadow_pxmap = None;
   w->sme_threeD.top_shadow_GC = w->sme_threeD.bot_shadow_GC = NULL;
 

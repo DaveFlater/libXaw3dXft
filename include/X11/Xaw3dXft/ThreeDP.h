@@ -37,17 +37,17 @@ typedef struct {
     Dimension	shadow_width;
     Pixel	top_shadow_pixel;
     Pixel	bot_shadow_pixel;
-    Pixmap	top_shadow_pxmap;
-    Pixmap	bot_shadow_pxmap;
     int		top_shadow_contrast;
     int		bot_shadow_contrast;
-    GC		top_shadow_GC;
-    GC		bot_shadow_GC;
     XtPointer	user_data;
     Boolean	be_nice_to_cmap;
     XtRelief	relief;
 
     /* private */
+    Pixmap	top_shadow_pxmap;
+    Pixmap	bot_shadow_pxmap;
+    GC		top_shadow_GC;
+    GC		bot_shadow_GC;
     int         visual_class;
     Pixel       black, white;
 #ifdef XAW_GRAY_BLKWHT_STIPPLES

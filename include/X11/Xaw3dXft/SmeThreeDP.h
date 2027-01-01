@@ -37,17 +37,16 @@ typedef struct {
     Dimension	    shadow_width;
     Pixel	    top_shadow_pixel;
     Pixel	    bot_shadow_pixel;
-    Pixmap	    top_shadow_pxmap;
-    Pixmap	    bot_shadow_pxmap;
     int		    top_shadow_contrast;
     int		    bot_shadow_contrast;
-    GC		    top_shadow_GC;
-    GC		    bot_shadow_GC;
     XtPointer	    user_data;
     Boolean	    be_nice_to_cmap;
-    Boolean	    shadowed;
 
     /* private */
+    Pixmap	    top_shadow_pxmap;
+    Pixmap	    bot_shadow_pxmap;
+    GC		    top_shadow_GC;
+    GC		    bot_shadow_GC;
     int             visual_class;
     Cardinal        depth;
     Pixel           black, white;
@@ -55,6 +54,7 @@ typedef struct {
     Pixel           gray;
 #endif
     Boolean         alloced_shadow_pixels;
+    Boolean	    shadowed;
   } SmeThreeDPart;
 
 /* Full instance record declaration */

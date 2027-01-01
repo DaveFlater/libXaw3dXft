@@ -46,14 +46,6 @@ SOFTWARE.
 
 /* Initialization of defaults */
 
-// That these are defined here instead of in the header is a sign that those
-// resources were intended for internal use only, but it does not prevent an
-// application from using them.
-#define XtNtopShadowPixmap "topShadowPixmap"
-#define XtCTopShadowPixmap "TopShadowPixmap"
-#define XtNbottomShadowPixmap "bottomShadowPixmap"
-#define XtCBottomShadowPixmap "BottomShadowPixmap"
-
 static char defRelief[] = "Raised";
 
 #define offset(field) XtOffsetOf(ThreeDRec, field)
@@ -65,10 +57,6 @@ static XtResource resources[] = {
 	offset(threeD.top_shadow_pixel), XtRString, XtDefaultForeground},
     {XtNbottomShadowPixel, XtCBottomShadowPixel, XtRPixel, sizeof(Pixel),
 	offset(threeD.bot_shadow_pixel), XtRString, XtDefaultForeground},
-    {XtNtopShadowPixmap, XtCTopShadowPixmap, XtRPixmap, sizeof(Pixmap),
-	offset(threeD.top_shadow_pxmap), XtRImmediate, (XtPointer) NULL},
-    {XtNbottomShadowPixmap, XtCBottomShadowPixmap, XtRPixmap, sizeof(Pixmap),
-	offset(threeD.bot_shadow_pxmap), XtRImmediate, (XtPointer) NULL},
     {XtNtopShadowContrast, XtCTopShadowContrast, XtRInt, sizeof(int),
 	offset(threeD.top_shadow_contrast), XtRImmediate, (XtPointer) 20},
     {XtNbottomShadowContrast, XtCBottomShadowContrast, XtRInt, sizeof(int),
